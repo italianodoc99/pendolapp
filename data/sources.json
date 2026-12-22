@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "description": "Registro sorgenti ufficiali degli operatori per l'agente schedule-updater. Aggiungi un nuovo URL qui per monitorarlo e convertirlo automaticamente da PDF a Markdown.",
+  "operators": [
+    {
+      "id": "eav",
+      "name": "EAV",
+      "region": "campania",
+      "outputFile": "data/operators/eav.js",
+      "status": "verified",
+      "urls": [
+        "https://www.wimob.it/cfile/download.php?file=google-transit.zip",
+        "https://www.eavsrl.it/orari-linee-ferroviarie/",
+        "https://www.eavsrl.it/orari-linee-automobilistiche/"
+      ],
+      "type": "pdf_index",
+      "notes": "MetroCampania (Napoli-Piedimonte) e Bus D'Agostino DOM/FES verificati. Da aggiornare: arrivi Napoli Centrale su Piedimonte->Napoli, Vesuviana, Cumana, Circumflegrea, Linea 11 Arcobaleno.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {
+        "https://www.wimob.it/cfile/download.php?file=google-transit.zip": "940c3fb4ce7e828f36ab6c5876484bef7c191e3a66443bb63205cb3b85939fa1"
+      }
+    },
+    {
+      "id": "air",
+      "name": "AIR Campania — Bacino Caserta",
+      "region": "campania",
+      "outputFile": "data/operators/air_ce.js",
+      "status": "verified",
+      "urls": [
+        "https://aircampania.it/linee-e-orari/",
+        "https://www.aircampania.it/"
+      ],
+      "type": "pdf_index",
+      "notes": "PDF AIR hanno layout tabellare a colonne strette/codici validità (A6/FE6/SA/Sc). Verificate: 17-CE, 18-CE, 19-CE, 20-CE, 29-CE, 30-CE, 30-CE bis. Rimosse le linee segnaposto (01-CE..16-CE, 21-CE..27-CE, NA) in attesa di estrazione PDF ufficiale.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {
+        "https://aircampania.it/wp-content/uploads/2026/09/30-CE.pdf": "331fbb371c40ff858b08dab73ea43aac2f1796dc4832ac959f0908afd9fd836e",
+        "https://aircampania.it/wp-content/uploads/2023/03/31-CE-PRATA-LETINO-ISERNIA.pdf": "3843ff588e2139923f135b68b254e13dc1512bc479844817abf2f325dced381e",
+        "https://aircampania.it/wp-content/uploads/2026/11/17-ce.pdf": "a4c7d851f3147796bcff676845abf9a7db9c67e3ea0679f23dabe2b8d89dec90",
+        "https://aircampania.it/wp-content/uploads/2025/11/02-ce.pdf": "8cfd0a9c0a9a0da4e76187c554cf518159fc02bb9d7fb05d5d6c9f1d7979a742",
+        "https://aircampania.it/wp-content/uploads/2026/09/04-CE.pdf": "d13eba264c288e77a34d5f47ec73b1300f6eb27e5983e1160ff6d1f74ea40ff5",
+        "https://aircampania.it/wp-content/uploads/2026/10/05-CE.pdf": "77cee645f8389838756ce6fa0451d01b21479fb6d1ad564a0cec20ffe3640ea8",
+        "https://aircampania.it/wp-content/uploads/2026/10/09-CE.pdf": "0458ffdde65355c28685c98cfaece28b43e06c57dc6afefcc7071b579cf7377b",
+        "https://aircampania.it/wp-content/uploads/2026/09/10ce.pdf": "1bb726baa0f2a4794fea51f9ace738482fd26db0a2ef092d3db113723c9b1ee8",
+        "https://aircampania.it/wp-content/uploads/2026/10/11-ce.pdf": "8b3c7df6f7ac3e80ef07ff7c387f2a75a7bd0ee159969af074d65cdf8819838a",
+        "https://aircampania.it/wp-content/uploads/2026/10/12-ce.pdf": "a55bd4a25d6d89464dca18e2e8ffafb7086f6bcf54eb08eb258e7fdd5859bd34",
+        "https://aircampania.it/wp-content/uploads/2026/09/13ce.pdf": "2ff713ef30bc6480d20f54db2cb74398b66c53075722db3d40681f57ea9cb8fd",
+        "https://aircampania.it/wp-content/uploads/2026/10/15-CE.pdf": "39b639a68db1a6805304e92071c0450bba3b7f022754fb434b9dc1e7aa6ef66f",
+        "https://aircampania.it/wp-content/uploads/2024/10/16-CE.pdf": "d9b8042a47554196501c386d7ba8716655906a32473e3af38118be4008970b06",
+        "https://aircampania.it/wp-content/uploads/2025/08/QO-18-CE.pdf": "a6644376bca2b68641453dd5e15adb07d9406a951152fdde1d87e35cdefaea7f",
+        "https://aircampania.it/wp-content/uploads/2026/10/19-CE.pdf": "8684363eb08935cbcda47546a89d7896c4d56d5b2f7d6c37b886deded1759433",
+        "https://aircampania.it/wp-content/uploads/2026/09/20__ce.pdf": "ab1ea45be1ea417ab41bb66d92a5f7b4c5f79b915cc8ade429c09a1f4e274723",
+        "https://aircampania.it/wp-content/uploads/2026/10/21-ce.pdf": "2b0381b6858a6c85a84a4c5371f3ac28b56ac0e73bbbde95bf7b983c58f94425",
+        "https://aircampania.it/wp-content/uploads/2025/08/Q.O.-22-CE.pdf": "2757143fcc04764fc4de2be9095758957734d487c631ec8f525de03492e1f4ec",
+        "https://aircampania.it/wp-content/uploads/2026/10/23-CE.pdf": "d17d11438afa7d7e5f979762aeecb6eb0a20821abd84901b90c0a6cbc289641e",
+        "https://aircampania.it/wp-content/uploads/2026/09/24ce.pdf": "dc38a5778d7b1cf85cbc10ee5084de3c4dea56c69733fa208bd93f3f355ba845",
+        "https://aircampania.it/wp-content/uploads/2026/09/25-CE.pdf": "2f4f633af3b797d09c7edc789c46b787d36a9b6fb76f8652b69c658e13ea07a2",
+        "https://aircampania.it/wp-content/uploads/2026/10/26-ce.pdf": "1c80003b87c67a9e986f063ebdd6ae68eda0b2013801a46053dfd884fd51db95",
+        "https://aircampania.it/wp-content/uploads/2026/10/27-ce.pdf": "523c0daf8c8ebcce28acd18c9ba50be6500dffd71cc02638e615e21f72dfe91d",
+        "https://aircampania.it/wp-content/uploads/2026/10/28-ce.pdf": "8e3e9497368af436955e3493fd422e187eba4b63ec86a004ceafb85310a5fac9",
+        "https://aircampania.it/wp-content/uploads/2026/09/33-CE-NAPOLI-CAMPOBASSO.pdf": "fbe96b8f547c53183b4da80f0c21414383417f3cdc9c1cba5b04956b618ad1c0",
+        "https://aircampania.it/wp-content/uploads/2026/09/34-CE-NAPOLI-FOGGIA_22_09_2026.pdf": "1d20091b14a1c046881d2df43bed91d130fa11497e08aade71f34d3ad0e2410c",
+        "https://aircampania.it/wp-content/uploads/2026/10/35-ce.pdf": "9d609ec4dfe6f42d8631525e219c7119e6697bcc37f05cc4b138beb13d5ec7b4",
+        "https://aircampania.it/wp-content/uploads/2026/10/36-ce.pdf": "7c4e9ff5bf3aa4029513e6e4ef775ce2a5161d4e6040584c095e14a12574a7d6",
+        "https://aircampania.it/wp-content/uploads/2024/03/37-CE.pdf": "b59a7996a73f17e2ca33204e29f08b9895248008558741578153a8c0cabab440",
+        "https://aircampania.it/wp-content/uploads/2023/10/39-CE.pdf": "f548ba5d628be19bbb2da526c5278cec3a4c8066daf9c4e4df69ada5de4ee0ba",
+        "https://aircampania.it/wp-content/uploads/2023/10/40-ce.pdf": "ff695a7639566b1fb7a49fb7e1a710ea095a637c19e4faee9b2a416b83c34bcf",
+        "https://aircampania.it/wp-content/uploads/2026/10/41ce.pdf": "392ecdd4e06ffa9d1125c4d6940144c16478617b079c988e14bfd2e8509d17c0",
+        "https://aircampania.it/wp-content/uploads/2026/10/43-CE.pdf": "c0cc2a409f488f78ea05e4b975199c894216e685b86a8481611a1e9e0047a3da",
+        "https://aircampania.it/wp-content/uploads/2024/02/44-CE.pdf": "d9c19aed16aace6802d81c376cec6b8b717ddbfbf8d7d4d0c4880c7219505ef1",
+        "https://aircampania.it/wp-content/uploads/2023/04/45-CE.pdf": "961f43be5675a5c729111321b96ae55cc68b42e00de8cda3733401882b9fcd03",
+        "https://aircampania.it/wp-content/uploads/2025/10/46-ce.pdf": "414526519fc7e3b15018f0dc3da7d3f067c2dd280f62dc9649e0de6b0e1a258f",
+        "https://aircampania.it/wp-content/uploads/2023/10/47-CE.pdf": "6d6816e653b52e949248e337633522165b7e3d44c71d16842a6549542d61cfd4",
+        "https://aircampania.it/wp-content/uploads/2024/11/48-CE.pdf": "f08da491fd36d073e7b14fed8742d1fb2146b2b8a9ca6a64b2de3d1646bd0de6",
+        "https://aircampania.it/wp-content/uploads/2024/11/49-CE-18_11_2024.pdf": "47206d427d55d09b7a1988a664f6148847e61279dd25342799ba340e10fe06f5",
+        "https://aircampania.it/wp-content/uploads/2025/10/51-ce.pdf": "b69b55471024fc95af64b2c6a7912fcb9b2f1bdebe1be0219264e4d68f1efc1b",
+        "https://aircampania.it/wp-content/uploads/2026/12/01_CE_.pdf": "e679220bb1e606b7b28de48d25acb9ef15179a26ba37302ac564ec557e0196bd",
+        "https://aircampania.it/wp-content/uploads/2026/12/03_CE_.pdf": "ef47a073e16a8f67ef2e3651a4c65248aad8e10dfc90d8ca8e680214583b72f1",
+        "https://aircampania.it/wp-content/uploads/2026/12/06_CE_.pdf": "0af0042f696f0fcc41b693034e4c09197a014ce2932a7c62e1c0cb945f115713",
+        "https://aircampania.it/wp-content/uploads/2026/12/07_CE_.pdf": "1b159f1a2a6f111c9471017c3eaae544811046989acea8a38362130a70113440",
+        "https://aircampania.it/wp-content/uploads/2026/12/08_CE_.pdf": "b00f90b0aab5568415b4ad675252d4a483583fa1c113957cadca2b5de86bbfcb",
+        "https://aircampania.it/wp-content/uploads/2026/09/14-CE_15.09.2026-1.pdf": "a07451e2ae8bee7d5c73e53a7aa4ab59ce989f6714c540abc0f435801d29b62d",
+        "https://aircampania.it/wp-content/uploads/2026/09/29-CE_15.09.2026-1.pdf": "23262abb643f52fbda69465b9ac3552e40804858b80f51c3c90bccf0206d35cf",
+        "https://aircampania.it/wp-content/uploads/2026/05/52-CE__.pdf": "e14089e8ef818717d9d159428bd0c4c7e2c0ab7ec5a5dd5d8397151fa02037c9",
+        "https://aircampania.it/wp-content/uploads/2026/05/53-CE__.pdf": "2f4b71bfb61722fc6a8970b5843cc9e6138967469eca07999050567fbb2f21d5"
+      }
+    },
+    {
+      "id": "air_bn",
+      "name": "AIR Campania — Bacino Benevento",
+      "region": "campania",
+      "outputFile": "data/operators/air_bn.js",
+      "status": "verified",
+      "urls": [
+        "https://aircampania.it/linee-e-orari/"
+      ],
+      "type": "pdf_index",
+      "notes": "Orari segnaposto rimossi. Da popolare scaricando i PDF ufficiali EBN dal sito AIR Campania.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {
+        "https://aircampania.it/wp-content/uploads/2026/12/Quadro-orario-01-BN.pdf": "7214fd97d500cbe5e405528e3dee13d63099ca3ce7a10714f715922a335317c5",
+        "https://aircampania.it/wp-content/uploads/2026/10/02-bn.pdf": "59dda5127b1a4a8d59fe4a5e85446e8baf33ea8bcb9f7292e4c37d2aca155813",
+        "https://aircampania.it/wp-content/uploads/2026/10/03-BN.pdf": "668e198d1847438597fe69aa2e4a83786f325675fa1aaa769255f256efe72420",
+        "https://aircampania.it/wp-content/uploads/2026/11/04-BN.pdf": "0086a5f5699e5188d777ca4978f34188f5d944f846c259df58f4cfc5f4a11499",
+        "https://aircampania.it/wp-content/uploads/2026/10/05-BN.pdf": "362c79a619007b1c2704258c7114c98a54557652c1b16352a0482cfc71464ccf",
+        "https://aircampania.it/wp-content/uploads/2026/11/06-BN.pdf": "f8465b5e685cea60df0a3d9a9f768deade8e3bfb609dc05d03438b2438fc4411",
+        "https://aircampania.it/wp-content/uploads/2026/10/07-BN.pdf": "dfcf18e94771b75889be482e7501b309441234a9da8d0a9841af5ecb97958ea2",
+        "https://aircampania.it/wp-content/uploads/2026/10/08-BN.pdf": "3e382bde763bcc53e4bf7085b9c25801280c04c6dfb10b74513ba049a218c608",
+        "https://aircampania.it/wp-content/uploads/2026/10/09-BN.pdf": "d98dad3520ecb3e0243fb3ec847352e95468e83520122b50b7b00ed5fae8cab0",
+        "https://aircampania.it/wp-content/uploads/2026/10/10-BN.pdf": "733527ed7437baf6a21ac13d1cda16e3d54ee8298852713a4dbce368f82af54f",
+        "https://aircampania.it/wp-content/uploads/2026/10/11-BN.pdf": "95853bd30015b442b4ddc7b7caa94b7da0b3764fadf4674ac1ab4a35c7b34d85",
+        "https://aircampania.it/wp-content/uploads/2026/10/12-BN.pdf": "bb05cd2e3d725bad9649aca8e7206a4405c3b8fabb05d847189cb237189f4222",
+        "https://aircampania.it/wp-content/uploads/2026/11/13-BN.pdf": "8568a29ad0b2d8b122defea844282467e7f56469f6ba7c74b393e3ba0576cfe8",
+        "https://aircampania.it/wp-content/uploads/2026/11/14-BN.pdf": "fb795332955c59b8444f2d30c6b9674c2aa7ac327552239961ef1eaf8cae29bf",
+        "https://aircampania.it/wp-content/uploads/2026/10/15-BN.pdf": "7098c0799443219c697875112bcfd8523d1330c13028e224e74f9bf2b67e596b",
+        "https://aircampania.it/wp-content/uploads/2026/10/16-BN.pdf": "ae35c4df40be2c8cdf3003bf6528dd18444784b66ee6c3eecdccf2b49316f404",
+        "https://aircampania.it/wp-content/uploads/2026/10/17-BN.pdf": "757375b82057bf3ad0ef0efee6f7e76ebc1b386816994585fa2d750ef245f85a",
+        "https://aircampania.it/wp-content/uploads/2026/10/18-BN.pdf": "6f4aa6e8c125337cd79a97e6648d62a314780ddf36833f0514a8f3192b43f24d",
+        "https://aircampania.it/wp-content/uploads/2026/11/19-BN.pdf": "bbe3898dbf6b8306ec67477ba9be74d6d29ff1b5739f0584e6cef4ada8b27f58",
+        "https://aircampania.it/wp-content/uploads/2026/11/20-bn.pdf": "21b4bc46b35c0ac5a2e73865adf9ea31052b3d8343d6ded7916bcc187d9754cd",
+        "https://aircampania.it/wp-content/uploads/2026/10/21-BN.pdf": "50d88791dc0cffa03d70557c7c76c14375777eea91a09efff170a73cf0d085b7"
+      }
+    },
+    {
+      "id": "air_av",
+      "name": "AIR Campania — Bacino Avellino",
+      "region": "campania",
+      "outputFile": "data/operators/air_av.js",
+      "status": "verified",
+      "urls": [
+        "https://aircampania.it/linee-e-orari/"
+      ],
+      "type": "pdf_index",
+      "notes": "Orari segnaposto rimossi. Da popolare scaricando i PDF ufficiali AV dal sito AIR Campania.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {
+        "https://aircampania.it/wp-content/uploads/2026/10/01-av.pdf": "fab760e74e3bba5db3244d8a76dc04d47fcfe1a92d9d7bbf045cd5c7cde3772e",
+        "https://aircampania.it/wp-content/uploads/2026/10/02-av.pdf": "9d9b811bdecaedb353d1193ae8b9564e83c52f97f5f2991515f6998151561824",
+        "https://aircampania.it/wp-content/uploads/2026/12/03-av.pdf": "3882acb148c3316bffea299ce0ce2754b308a16d481259f35e99179bea0457f7",
+        "https://aircampania.it/wp-content/uploads/2026/10/04-av.pdf": "6e9e68794f72c2b718e3ffa5f522eca1d18044b7e45b0e71b44d95fd31b6c947",
+        "https://aircampania.it/wp-content/uploads/2026/11/05-av.pdf": "afc2a152ec223c5bda4a39b5efb6325be44365fbb8356ae612975cbd46d80a30",
+        "https://aircampania.it/wp-content/uploads/2026/12/06-av-dal-14.12.pdf": "4fbc165da268f125304a3a298c3171d9e9d009cfaa9bcf085554cc9e7314e4e1",
+        "https://aircampania.it/wp-content/uploads/2026/11/07-av-1.pdf": "7cd46e58a28ebf9c3ed073b9c0308ad9bb387e309485e6dc2c0885f68867aa05",
+        "https://aircampania.it/wp-content/uploads/2026/11/08-av.pdf": "8462dcfe45da499a8c0cb4ac71cf05e1c27fc13dc971f9ea8fb0031abb6b0c40",
+        "https://aircampania.it/wp-content/uploads/2026/11/09-av-.pdf": "9a3baa75ad22630015c1f600eda8ca8f5c2fd6f7bbeaf855075f72be7d30f80a",
+        "https://aircampania.it/wp-content/uploads/2026/11/10-av-.pdf": "18649aaa974f6bf1ac3fe6a0a31954c9f29f3b4a0d81dad4a30a8fbdc55dabf3",
+        "https://aircampania.it/wp-content/uploads/2026/12/11-av-dal-14.12.pdf": "287545227f1bf5cf2ef34a3be329da5001221c57090cac3da8122e40841ae79f",
+        "https://aircampania.it/wp-content/uploads/2026/11/13-AV.pdf": "acc133f6faf867f15662ae04bd70b6091d0310a0903d72ec02cd6ca1e197faf9",
+        "https://aircampania.it/wp-content/uploads/2026/11/14-av-1.pdf": "b2d836dcc12c2ae182e1a361dedda985cbeff9846d4b68452953aba0b7263b05",
+        "https://aircampania.it/wp-content/uploads/2026/11/15-av.pdf": "326d860681b971ab670ef670982b45f1fe9690f329e1161606d7246bc64b37d3",
+        "https://aircampania.it/wp-content/uploads/2026/11/16-av-1.pdf": "a2952bd37fa6986c9e6e34d05fc01871628e6ec832369e9d0d7360bb9bcbb36e",
+        "https://aircampania.it/wp-content/uploads/2026/10/17-av.pdf": "0cc0143f72a1c683ff6640a525edfc279d5aea00031159e9475e20db959f3654",
+        "https://aircampania.it/wp-content/uploads/2026/11/18-av.pdf": "b89bfaa927faabf640453224841889763d3fed8227cdd710db7ba31ce8f00d68",
+        "https://aircampania.it/wp-content/uploads/2026/10/19-av.pdf": "2960f4c362344e3b3bbab1747d074747e26ea7b037490eaa4d48777cf56d1264",
+        "https://aircampania.it/wp-content/uploads/2026/10/20-av.pdf": "797c17c0c0a5c61387d7ae8c1fd1ee72864e1adeeaacb0ff9002ef9e36afb8b0",
+        "https://aircampania.it/wp-content/uploads/2026/10/21-av.pdf": "fa88f589d0da662f61a160de688213a70fac63704c88e110245395c90cc99596",
+        "https://aircampania.it/wp-content/uploads/2026/10/23-av.pdf": "c72b5734075fff2fa8edb50d4ed6c4635ecca1faeede16e713d6ec17f4213c5f",
+        "https://aircampania.it/wp-content/uploads/2026/11/24-AV.pdf": "63f05885c5d9b4fe625356a26aef92049ec3056c5a8066fd25ac9e2b9a99a3c6",
+        "https://aircampania.it/wp-content/uploads/2026/12/25-av-dal-14.12.pdf": "00f941da362a7a44e76d3567d092ac044744f96064da31f3e44841b4dcd38683",
+        "https://aircampania.it/wp-content/uploads/2026/10/27-av.pdf": "0a7b2cfe8c704ca085fed9de2b0776f3bbd063f7dd58042637acb68b30b57ef1",
+        "https://aircampania.it/wp-content/uploads/2026/10/28-av.pdf": "331e4730c0b5bf810517a8802f072ea6c743c28402c7f1b7b90673617a2d77f3",
+        "https://aircampania.it/wp-content/uploads/2026/10/29-av.pdf": "026c4befddd36ab5ef2d77244cb758092244487461f18a3a92c6b71aac59518e",
+        "https://aircampania.it/wp-content/uploads/2026/10/30-av.pdf": "f552927546b410492afd029869ba26f20edb4df07d6f51910a3a46fddd87f3ba",
+        "https://aircampania.it/wp-content/uploads/2026/10/31-av.pdf": "cdee042d42483a30715eff3f6daee8a8a9386bbf00ae89f38a25d1fb6139bfb4",
+        "https://aircampania.it/wp-content/uploads/2026/11/33-AV.pdf": "066b632f74f37b04cf6da8e123204077bdec6657609873383afd20df212c7848",
+        "https://aircampania.it/wp-content/uploads/2026/12/35-av-dal-14.12.pdf": "6e37bf9d872b78a03f36ec23e99ff1cb5ea98c5a736cf7d371a50f548ef8dfea",
+        "https://aircampania.it/wp-content/uploads/2026/10/36-av.pdf": "49a8ab2f857b365565d3dbe2875d776d8809c77ec8c5d48cbecf50d48e7fe9e0",
+        "https://aircampania.it/wp-content/uploads/2026/10/37-av.pdf": "b72b8bc40413f9c2c27fa432eb79e2a815b4d2d60201caf24741499fec822c12",
+        "https://aircampania.it/wp-content/uploads/2026/10/38-av.pdf": "7a75916753470b8ee0b9cd39e0ef0ba94e3a07cba3c7732405a773e2771c1563",
+        "https://aircampania.it/wp-content/uploads/2026/11/50-av-.pdf": "974659997f276a1abb3a27cfdd2b11329093805d658cf4d16bb35f965c46fb4f",
+        "https://aircampania.it/wp-content/uploads/2026/12/NA-AV___.pdf": "d1e60dc179d411fe4a387d54a739a978761fd81dfc43f714bc9ba555b2317ea1",
+        "https://aircampania.it/wp-content/uploads/2026/07/NO_AV_fer.pdf": "6baebfa5cdd8f37940ec5c85b8a1e21699438e775125967ca74ce3f1116e2646"
+      }
+    },
+    {
+      "id": "ferrazza",
+      "name": "Autolinee Ferrazza",
+      "region": "inter",
+      "outputFile": "data/operators/ferrazza.js",
+      "status": "verified",
+      "urls": [
+        "https://ferrazza.it/orari/"
+      ],
+      "type": "html_or_pdf",
+      "notes": "Orari completi Piedimonte-Napoli, Gioia-Cassino, Piedimonte-Telese, Cerreto-Telese.",
+      "lastChecked": null,
+      "pdfHashes": {}
+    },
+    {
+      "id": "eredi",
+      "name": "Eredi Roberto Ferrazza",
+      "region": "campania",
+      "outputFile": "data/operators/eredi.js",
+      "status": "verified",
+      "urls": [
+        "https://eredirobertoferrazza.it/"
+      ],
+      "type": "pdf_index",
+      "notes": "Orari completi anno scolastico 2025/2026 da PDF ufficiale.",
+      "lastChecked": null,
+      "pdfHashes": {}
+    },
+    {
+      "id": "angelino",
+      "name": "Angelino Trasporti",
+      "region": "campania",
+      "outputFile": "data/operators/angelino.js",
+      "status": "partial",
+      "urls": [
+        "https://www.angelinobus.it/?section=orari",
+        "https://www.angelinobus.it/pdf/orari/napoli_caserta.pdf",
+        "https://www.angelinobus.it/pdf/orari/caserta_fisciano.pdf"
+      ],
+      "type": "pdf_index",
+      "notes": "Napoli<->Caserta verificata. Da completare: orari intermedi (times) e tratte Caserta-Fisciano / Caserta-Carinola.",
+      "lastChecked": null,
+      "pdfHashes": {}
+    },
+    {
+      "id": "anm",
+      "name": "ANM Napoli",
+      "region": "campania",
+      "outputFile": "data/operators/anm.js",
+      "status": "verified",
+      "urls": [
+        "https://www.anm.it/google/google-transit.zip",
+        "https://www.anm.it/"
+      ],
+      "type": "gtfs_or_pdf",
+      "notes": "Orari segnaposto rimossi. Da popolare con dati ufficiali ANM (Metro L1/L6, S1, R2, 151, Alibus).",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {
+        "https://www.anm.it/google/google-transit.zip": "d8566713c270cc83b691bc46e3f2c6e26edac728de64004ab1f0f0d58b9674ae"
+      }
+    },
+    {
+      "id": "trenitalia",
+      "name": "Trenitalia Regionale",
+      "region": "campania",
+      "outputFile": "data/operators/trenitalia.js",
+      "status": "verified",
+      "urls": [
+        "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/refs/heads/main/gtfs-trenitalia.zip",
+        "https://www.trenitalia.com/"
+      ],
+      "type": "gtfs_or_pdf",
+      "notes": "Orari segnaposto (solo 05:30-08:50) rimossi. Da popolare con orari completi giornalieri.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {
+        "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/refs/heads/main/gtfs-trenitalia.zip": "d5ee686e54f6484415b3f75562c0670037c9493206340585175e4d0786696483"
+      }
+    },
+    {
+      "id": "cotral",
+      "name": "COTRAL Lazio",
+      "region": "lazio",
+      "outputFile": "data/operators/cotral.js",
+      "status": "pending_update",
+      "urls": [
+        "https://www.cotralspa.it/"
+      ],
+      "type": "gtfs_or_pdf",
+      "notes": "Orari segnaposto rimossi. Da popolare con PDF/GTFS ufficiali COTRAL.",
+      "lastChecked": null,
+      "pdfHashes": {}
+    },
+    {
+      "id": "atc",
+      "name": "ATC Bus",
+      "region": "campania",
+      "outputFile": "data/operators/atc.js",
+      "status": "verified",
+      "urls": [
+        "https://www.atcbus.it/autolinee-tpl/",
+        "https://www.atcbus.it/raviscanina-capua/",
+        "https://www.atcbus.it/sessa-aurunca-caserta-via-autostrada/",
+        "https://www.atcbus.it/bus-porto-e-aeroporto-di-napoli/"
+      ],
+      "type": "html_or_pdf",
+      "notes": "Alto Casertano (Raviscanina-Sant'Angelo d'Alife-Piedimonte-Alife-Dragoni-Caiazzo-Capua), Sessa-Caserta e Capua-Caserta-Napoli Aeroporto/Porto.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {}
+    },
+    {
+      "id": "caputo",
+      "name": "Caputo Bus",
+      "region": "campania",
+      "outputFile": "data/operators/caputo.js",
+      "status": "verified",
+      "urls": [
+        "https://www.caputobus.it/index.php/2-articles/uncategorised/861-linee-tpl",
+        "https://www.caputobus.it/images/PDF/TABELLA-NAPOLI.pdf",
+        "https://www.caputobus.it/images/PDF/TABELLA-FISCIANO.pdf",
+        "https://www.caputobus.it/images/PDF/TPL.pdf"
+      ],
+      "type": "pdf_index",
+      "notes": "Irpinia (S.Andrea di Conza, Conza, Lioni, Avellino) <-> Napoli e Fisciano UniSa.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {}
+    },
+    {
+      "id": "dimaio",
+      "name": "Gruppo Di Maio",
+      "region": "campania",
+      "outputFile": "data/operators/dimaio.js",
+      "status": "verified",
+      "urls": [
+        "https://gruppodimaio.it/linee-e-orari/",
+        "https://gruppodimaio.it/linee/calitri-avellino/",
+        "https://gruppodimaio.it/linee/calitri-napoli/"
+      ],
+      "type": "html_table",
+      "notes": "Alta Irpinia (Calitri-Conza-Lioni) <-> Avellino/Napoli (feriale e festivo).",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {}
+    },
+    {
+      "id": "busgo",
+      "name": "BusGo (Royal Trasp)",
+      "region": "inter",
+      "outputFile": "data/operators/busgo.js",
+      "status": "verified",
+      "urls": [
+        "https://www.busgo.it/orari-corse",
+        "https://www.busgo.it/tickets?trip_type=one_way&pickup=4&destination=8"
+      ],
+      "type": "html_tickets",
+      "notes": "Orari reali estratti per San Giorgio del Sannio - Benevento - Telese - Dragoni - Baia e Latina - Caianello <-> Roma Tiburtina & Roma Fiumicino.",
+      "lastChecked": "2026-12-22",
+      "pdfHashes": {}
+    }
+  ]
+}
