@@ -260,7 +260,7 @@ window.PENDOL_NODES = {
       'napoli p.za garibaldi', 'napoli p.ta garibaldi', 'napoli garibaldi',
       'napoli fs', 'piazza garibaldi', 'napoli centrale garibaldi', 'na garibaldi'
     ],
-    'caserta': ['caserta fs', 'caserta stazione', 'caserta centrale', 'caserta c.le'],
+    'caserta': ['caserta fs', 'caserta stazione', 'caserta centrale', 'caserta c.le', 'caserta rfi'],
     'piedimonte matese': ['piedimonte', 'piedimonte m.', 'piedimonte m', 'p.matese'],
     'alife': [
       'alife municipio', 'alife centro', 'alife liberazione',
@@ -269,11 +269,11 @@ window.PENDOL_NODES = {
     'alife stazione': ['alife bar della stazione'],
     'alife ipsia': ['alife elefantino', 'alife c.c. elefantino', 'alife quadrivio pioppetta'],
     'caiazzo': ['caiazzo fs', 'caiazzo stazione'],
-    'aversa': ['aversa fs', 'aversa stazione'],
+    'aversa': ['aversa fs', 'aversa stazione', 'aversa rfi'],
     'capua': ['capua stazione', 'capua fs'],
     'santa maria capua vetere': [
       's.m.c.v.', 's.m.capua vetere', 'santa maria c.v.',
-      's. maria capua vetere', 'smcv', 's.maria capua vetere'
+      's. maria capua vetere', 's. maria capua vetere rfi', 'smcv', 's.maria capua vetere'
     ],
     'benevento': ['benevento fs', 'benevento stazione', 'benevento terminal bus'],
     'avellino': ['avellino fs', 'avellino stazione'],

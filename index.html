@@ -1810,6 +1810,145 @@
         opacity: .4
       }
     }
+
+    /* DATE & TIME PICKER BAR (SEARCH) */
+    .dt-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 16px 2px;
+    }
+
+    .dt-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .dt-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--rfull);
+      background: var(--surf2);
+      border: 1px solid var(--bord);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--txt2);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: var(--font);
+    }
+
+    .dt-pill.active {
+      background: var(--green-l);
+      color: var(--green-d);
+      border-color: var(--green);
+    }
+
+    .dt-input,
+    .dt-select {
+      border: none;
+      background: transparent;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--txt);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .dt-seg {
+      display: inline-flex;
+      background: var(--surf2);
+      border: 1px solid var(--bord);
+      border-radius: var(--rfull);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .dt-seg button {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: var(--rfull);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--txt2);
+      cursor: pointer;
+      font-family: var(--font);
+      white-space: nowrap;
+    }
+
+    .dt-seg button.active {
+      background: var(--surf);
+      color: var(--green-d);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    }
+
+    .inp-clr {
+      border: none;
+      background: var(--surf2);
+      color: var(--txt2);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inp-clr.show {
+      display: inline-flex;
+    }
+
+    .af-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 16px 2px;
+    }
+
+    .af-bar.show {
+      display: flex;
+    }
+
+    .af-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--rfull);
+      background: var(--green-l);
+      color: var(--green-d);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(29, 158, 117, .25);
+    }
+
+    .af-chip button {
+      border: none;
+      background: transparent;
+      color: var(--green-d);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
   </style>
 </head>
 
@@ -1931,27 +2070,51 @@
         <div class="scard" style="margin:0;flex:1;position:relative;">
           <div class="srow" style="padding:7px 12px;">
             <div class="sdot sdot-f"></div><input class="sinput" id="s-from" placeholder="Partenza"
-              oninput="acSuggest('s-from','ac-from');planJourney()" onfocus="acSuggest('s-from','ac-from')"
+              oninput="acSuggest('s-from','ac-from');syncSearchClearBtns();planJourney()" onfocus="acSuggest('s-from','ac-from')"
               onblur="setTimeout(()=>document.getElementById('ac-from').style.display='none',200)" autocomplete="off">
+            <button class="inp-clr" id="clr-s-from" onclick="clearSearchInput('s-from')" title="Cancella partenza">✕</button>
           </div>
           <div id="ac-from" class="ac-drop" style="display:none;"></div>
           <div class="sdiv" style="margin-left:28px;"></div>
           <div class="srow" style="padding:7px 12px;">
             <div class="sdot sdot-t"></div><input class="sinput" id="s-to" placeholder="Destinazione"
-              oninput="acSuggest('s-to','ac-to');planJourney()" onfocus="acSuggest('s-to','ac-to')"
+              oninput="acSuggest('s-to','ac-to');syncSearchClearBtns();planJourney()" onfocus="acSuggest('s-to','ac-to')"
               onblur="setTimeout(()=>document.getElementById('ac-to').style.display='none',200)" autocomplete="off">
+            <button class="inp-clr" id="clr-s-to" onclick="clearSearchInput('s-to')" title="Cancella destinazione">✕</button>
           </div>
           <div id="ac-to" class="ac-drop" style="display:none;"></div>
-          <div class="sdiv" style="margin-left:28px;"></div>
-          <div class="srow" style="padding:5px 12px;gap:8px;"><span style="font-size:16px;">📅</span><input
-              class="sinput" id="s-date" type="date" style="flex:1;color:var(--txt1);" oninput="planJourney()">
-            <input class="sinput" id="s-time" type="time" style="width:86px;color:var(--txt1);" oninput="planJourney()"
-              title="Mostra solo partenze da quest'ora in poi">
-          </div>
         </div>
-        <div class="near-badge" id="near-search" onclick="toggleNearMe(this)" style="flex-shrink:0;padding:6px 10px;">📍
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+          <button onclick="swapSearchEndpoints()" title="Inverti partenza e destinazione"
+            style="width:34px;height:34px;border-radius:50%;background:var(--surf2);border:1px solid var(--bord);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;">⇅</button>
+          <div class="near-badge" id="near-search" onclick="toggleNearMe(this)" style="padding:6px 10px;text-align:center;">📍</div>
         </div>
       </div>
+      <div class="dt-strip">
+        <div class="dt-row">
+          <button class="dt-pill active" id="sd-oggi" onclick="setSearchDateOffset(0,this)">Oggi</button>
+          <button class="dt-pill" id="sd-domani" onclick="setSearchDateOffset(1,this)">Domani</button>
+          <label class="dt-pill" style="padding:4px 10px;">
+            <span>📅</span>
+            <input class="dt-input" id="s-date" type="date" oninput="onSearchDateManual()">
+          </label>
+          <button class="dt-pill" onclick="resetSearchParams()" style="margin-left:auto;color:var(--coral-d);background:var(--coral-l);border-color:rgba(216,90,48,.25);" title="Reimposta tutti i parametri di ricerca">↺ Reset</button>
+        </div>
+        <div class="dt-row">
+          <div class="dt-seg" role="group" aria-label="Modalità orario">
+            <button class="active" id="tm-dep-after" onclick="setTimeMode('dep_after',this)">Parti dopo</button>
+            <button id="tm-arr-before" onclick="setTimeMode('arr_before',this)">Arriva entro</button>
+          </div>
+          <label class="dt-pill" style="padding:4px 10px;">
+            <span>🕐</span>
+            <select class="dt-select" id="s-time" onchange="syncSearchClearBtns();planJourney()">
+              <option value="">Qualsiasi ora</option>
+            </select>
+          </label>
+          <button class="inp-clr" id="clr-s-time" onclick="clearFilter('time')" title="Rimuovi filtro orario">✕</button>
+        </div>
+      </div>
+      <div class="af-bar" id="active-filters-bar"></div>
       <div class="filter-bar">
         <div class="fp active" id="fp0" onclick="setFC('any',this)">Tutti</div>
         <div class="fp" id="fp1" onclick="setFC(0,this)">🚗 Diretto</div>
@@ -1962,6 +2125,12 @@
         <div class="fp" id="fw1" onclick="setFW(10,this)">Max 10 min</div>
         <div class="fp" id="fw2" onclick="setFW(20,this)">Max 20 min</div>
         <div class="fp" id="fw3" onclick="setFW(30,this)">Max 30 min</div>
+        <div style="width:1px;background:var(--bord);flex-shrink:0;margin:4px 0;"></div>
+        <div class="fp active" id="fd0" onclick="setFD('any',this)">Qualsiasi durata</div>
+        <div class="fp" id="fd1" onclick="setFD(60,this)">⏱ Max 1h</div>
+        <div class="fp" id="fd2" onclick="setFD(90,this)">⏱ Max 1h 30</div>
+        <div class="fp" id="fd3" onclick="setFD(120,this)">⏱ Max 2h</div>
+        <div class="fp" id="fd4" onclick="setFD(180,this)">⏱ Max 3h</div>
       </div>
       <div class="sort-row">
         <span class="sort-lbl" id="s-count" style="flex:1;font-size:13px;color:var(--txt2);"></span>
@@ -2544,7 +2713,9 @@
       'updatePickerMap', 'safeStr', 'planJourney', 'acSuggest',
       'showMyRides', 'deleteRide', 'editRide', 'saveRideEdit', 'showMyBookings',
       'confirmBooking', 'cancelBooking', 'openReviewModal', 'pickStar', 'submitReview',
-      'toggleTransitMap', 'pickNodeForSearch', 'searchNearbyTowns'
+      'toggleTransitMap', 'pickNodeForSearch', 'searchNearbyTowns',
+      'setFD', 'setTimeMode', 'setSearchDateOffset', 'onSearchDateManual',
+      'clearSearchInput', 'clearFilter', 'resetSearchParams', 'syncSearchClearBtns', 'swapSearchEndpoints'
     ].forEach(function (fn) {
       window[fn] = function () {
         var args = arguments;
@@ -3496,11 +3667,149 @@
     }
 
     // ── Journey Planner ──────────────────────────────────────────────────────────
-    let filterCambi = 'any', filterWait = 'any', sortMode = 'dep';
+    let filterCambi = 'any', filterWait = 'any', filterMaxDur = 'any', timeMode = 'dep_after', sortMode = 'dep';
 
     window.setFC = (v, el) => { filterCambi = v; document.querySelectorAll('[id^="fp"]').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
     window.setFW = (v, el) => { filterWait = v; document.querySelectorAll('[id^="fw"]').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
+    window.setFD = (v, el) => { filterMaxDur = v; document.querySelectorAll('[id^="fd"]').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
     window.setSrt = (v, el) => { sortMode = v; document.querySelectorAll('.sort-btn').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
+    window.setTimeMode = (mode, el) => {
+      timeMode = mode;
+      document.querySelectorAll('.dt-seg button').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      planJourney();
+    };
+    window.setSearchDateOffset = (days, el) => {
+      const d = new Date(Date.now() + days * 86400000);
+      const inp = document.getElementById('s-date');
+      if (inp) inp.value = localDateStr(d);
+      document.getElementById('sd-oggi')?.classList.toggle('active', days === 0);
+      document.getElementById('sd-domani')?.classList.toggle('active', days === 1);
+      planJourney();
+    };
+    window.onSearchDateManual = () => {
+      const val = document.getElementById('s-date')?.value || '';
+      const today = localDateStr(new Date());
+      const tomorrow = localDateStr(new Date(Date.now() + 86400000));
+      document.getElementById('sd-oggi')?.classList.toggle('active', val === today);
+      document.getElementById('sd-domani')?.classList.toggle('active', val === tomorrow);
+      planJourney();
+    };
+
+    window.syncSearchClearBtns = () => {
+      const f = document.getElementById('s-from')?.value.trim();
+      const t = document.getElementById('s-to')?.value.trim();
+      const tm = document.getElementById('s-time')?.value.trim();
+      document.getElementById('clr-s-from')?.classList.toggle('show', !!f);
+      document.getElementById('clr-s-to')?.classList.toggle('show', !!t);
+      document.getElementById('clr-s-time')?.classList.toggle('show', !!tm);
+    };
+
+    window.clearSearchInput = (id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+      syncSearchClearBtns();
+      planJourney();
+    };
+
+    window.swapSearchEndpoints = () => {
+      const sf = document.getElementById('s-from');
+      const st = document.getElementById('s-to');
+      if (!sf || !st) return;
+      const tmp = sf.value;
+      sf.value = st.value;
+      st.value = tmp;
+      syncSearchClearBtns();
+      planJourney();
+    };
+
+    window.clearFilter = (which) => {
+      if (which === 'time') {
+        const el = document.getElementById('s-time');
+        if (el) el.value = '';
+        syncSearchClearBtns();
+        planJourney();
+      } else if (which === 'cambi') {
+        const el = document.getElementById('fp0');
+        if (el) setFC('any', el);
+      } else if (which === 'wait') {
+        const el = document.getElementById('fw0');
+        if (el) setFW('any', el);
+      } else if (which === 'dur') {
+        const el = document.getElementById('fd0');
+        if (el) setFD('any', el);
+      }
+    };
+
+    window.resetSearchParams = () => {
+      const sf = document.getElementById('s-from'); if (sf) sf.value = '';
+      const st = document.getElementById('s-to'); if (st) st.value = '';
+      const sd = document.getElementById('s-date'); if (sd) sd.value = localDateStr();
+      const stm = document.getElementById('s-time'); if (stm) stm.value = '';
+      document.getElementById('sd-oggi')?.classList.add('active');
+      document.getElementById('sd-domani')?.classList.remove('active');
+      timeMode = 'dep_after';
+      document.querySelectorAll('.dt-seg button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tm-dep-after')?.classList.add('active');
+      filterCambi = 'any';
+      document.querySelectorAll('[id^="fp"]').forEach(e => e.classList.remove('active'));
+      document.getElementById('fp0')?.classList.add('active');
+      filterWait = 'any';
+      document.querySelectorAll('[id^="fw"]').forEach(e => e.classList.remove('active'));
+      document.getElementById('fw0')?.classList.add('active');
+      filterMaxDur = 'any';
+      document.querySelectorAll('[id^="fd"]').forEach(e => e.classList.remove('active'));
+      document.getElementById('fd0')?.classList.add('active');
+      sortMode = 'dep';
+      document.querySelectorAll('.sort-btn').forEach(e => e.classList.remove('active'));
+      document.getElementById('sb3')?.classList.add('active');
+      syncSearchClearBtns();
+      renderActiveFilters();
+      planJourney();
+    };
+
+    function renderActiveFilters() {
+      const bar = document.getElementById('active-filters-bar');
+      if (!bar) return;
+      const pills = [];
+      const tmVal = (document.getElementById('s-time')?.value || '').trim();
+      if (tmVal) {
+        const mLbl = { dep_after: 'Parti dopo', dep_before: 'Parti entro', arr_before: 'Arriva entro' }[timeMode] || 'Ora';
+        pills.push(`<span class="af-chip">🕐 ${mLbl} ${escapeHtml(tmVal)} <button onclick="clearFilter('time')" title="Rimuovi">✕</button></span>`);
+      }
+      if (filterCambi !== 'any') {
+        const cLbl = filterCambi === 0 ? 'Solo diretti' : (filterCambi === 1 ? 'Max 1 cambio' : 'Max 2 cambi');
+        pills.push(`<span class="af-chip">🔄 ${cLbl} <button onclick="clearFilter('cambi')" title="Rimuovi">✕</button></span>`);
+      }
+      if (filterWait !== 'any') {
+        pills.push(`<span class="af-chip">⏳ Attesa ≤ ${filterWait}m <button onclick="clearFilter('wait')" title="Rimuovi">✕</button></span>`);
+      }
+      if (filterMaxDur !== 'any') {
+        const dLbl = filterMaxDur === 60 ? '1h' : (filterMaxDur === 90 ? '1h 30' : (filterMaxDur / 60) + 'h');
+        pills.push(`<span class="af-chip">⏱ Durata ≤ ${dLbl} <button onclick="clearFilter('dur')" title="Rimuovi">✕</button></span>`);
+      }
+      bar.innerHTML = pills.join('');
+      bar.classList.toggle('show', pills.length > 0);
+    }
+
+    function applyJourneyFilters(list) {
+      syncSearchClearBtns();
+      renderActiveFilters();
+      let jj = list;
+      if (filterCambi !== 'any') jj = jj.filter(j => j.cambi <= filterCambi);
+      if (filterWait !== 'any') jj = jj.filter(j => j.cambi === 0 || (j.transferWait != null && j.transferWait <= filterWait));
+      if (filterMaxDur !== 'any') jj = jj.filter(j => j.totalMins != null && j.totalMins <= filterMaxDur);
+      const timeVal = (document.getElementById('s-time')?.value || '').trim();
+      if (timeVal) {
+        const tMin = toMins(timeVal);
+        if (tMin != null) {
+          if (timeMode === 'dep_after') jj = jj.filter(j => (toMins(j.depTime) ?? -1) >= tMin);
+          else if (timeMode === 'dep_before') jj = jj.filter(j => (toMins(j.depTime) ?? 9999) <= tMin);
+          else if (timeMode === 'arr_before') jj = jj.filter(j => (toMins(j.arrTime) ?? 9999) <= tMin);
+        }
+      }
+      return jj;
+    }
 
     function toMins(t) {
       if (!t || !t.includes(':')) return null;
@@ -3702,28 +4011,16 @@
             if (dep.times) {
               const fHit = findTime(dep.times, fq, fCl);
               const tHit = findTime(dep.times, tq, tCl);
-              if (fHit) { depTime = fHit.time; depStop = fHit.stop; }
-              if (tHit) { arrTime = tHit.time; arrStop = tHit.stop; }
-              if (fHit && tHit) {
-                const d = toMins(fHit.time), a = toMins(tHit.time);
-                if (d != null && a != null && a > d) {
-                  segMins = a - d;
-                } else {
-                  continue; // direzione errata in questa corsa
-                }
-              } else {
-                // Fallback proporzionale solo se la corsa parte prima/a idxF
-                const startIdx = dep.s ? allStopsN.findIndex(s => stopMatchesQuery(s, normalizeStop(dep.s), getHubCluster(dep.s))) : 0;
-                if (startIdx > idxF) continue;
-                if (allStops.length > 1) {
-                  segMins = Math.max(5, Math.round((line.dur || 60) * (idxT - idxF) / (allStops.length - 1)));
-                  if (!fHit && idxF > Math.max(0, startIdx)) {
-                    const offsetF = Math.round((line.dur || 60) * (idxF - Math.max(0, startIdx)) / (allStops.length - 1));
-                    const dm = toMins(t);
-                    if (dm != null) depTime = fromMins(dm + offsetF);
-                  }
-                }
-              }
+              // Se dep.times è presente, rappresenta le fermate EFFETTIVAMENTE servite da questa corsa:
+              // se manca partenza o arrivo, la corsa NON ferma lì -> scarta (evita falsi positivi come SMCV -> M.S.A.)
+              if (!fHit || !tHit) continue;
+              const d = toMins(fHit.time), a = toMins(tHit.time);
+              if (d == null || a == null || a <= d) continue;
+              depTime = fHit.time;
+              arrTime = tHit.time;
+              depStop = fHit.stop;
+              arrStop = tHit.stop;
+              segMins = a - d;
             } else {
               const startIdx = dep.s ? allStopsN.findIndex(s => stopMatchesQuery(s, normalizeStop(dep.s), getHubCluster(dep.s))) : 0;
               if (startIdx > idxF) continue;
@@ -4191,15 +4488,11 @@
       }
 
       getCachedJourneys(from, to, dateVal, (rawJj) => {
-        let jj = rawJj.map(j => ({ ...j }));
-        if (filterCambi !== 'any') jj = jj.filter(j => j.cambi <= filterCambi);
-        if (filterWait !== 'any') jj = jj.filter(j => j.cambi === 0 || (j.transferWait != null && j.transferWait <= filterWait));
+        let jj = applyJourneyFilters(rawJj.map(j => ({ ...j })));
         const bestDirectMins = Math.min(...jj.filter(j => j.cambi === 0 && j.totalMins > 0).map(j => j.totalMins), Infinity);
         if (Number.isFinite(bestDirectMins)) {
           jj.forEach(j => { if (j.cambi >= 2 && j.totalMins > bestDirectMins * 2) j.slowWarning = true; });
         }
-        const timeVal = (document.getElementById('s-time')?.value || '').trim();
-        if (timeVal) { const tMin = toMins(timeVal); if (tMin != null) jj = jj.filter(j => (toMins(j.depTime) || 0) >= tMin); }
         const seen = new Set(); jj = jj.filter(j => { if (seen.has(j.id)) return false; seen.add(j.id); return true; });
         if (sortMode === 'time') jj.sort((a, b) => a.totalMins - b.totalMins);
         else if (sortMode === 'cambi') jj.sort((a, b) => a.cambi - b.cambi || a.totalMins - b.totalMins);
@@ -4371,10 +4664,7 @@
         }
       }
 
-      if (filterCambi !== 'any') combined = combined.filter(j => j.cambi <= filterCambi);
-      if (filterWait !== 'any') combined = combined.filter(j => j.cambi === 0 || (j.transferWait != null && j.transferWait <= filterWait));
-      const timeVal = (document.getElementById('s-time')?.value || '').trim();
-      if (timeVal) { const tMin = toMins(timeVal); if (tMin != null) combined = combined.filter(j => (toMins(j.depTime) || 0) >= tMin); }
+      combined = applyJourneyFilters(combined);
       combined.sort((a, b) => a.cambi - b.cambi || (toMins(a.depTime) || 0) - (toMins(b.depTime) || 0));
 
       if (cnt) cnt.textContent = combined.length
@@ -4387,6 +4677,7 @@
     window.pickNodeForSearch = (inputId, stopName) => {
       const inp = document.getElementById(inputId);
       if (inp) inp.value = stopName;
+      syncSearchClearBtns();
       goTo('sc-search', 1);
       planJourney();
     };
@@ -4493,6 +4784,7 @@
         inp.value = val;
         drop.style.display = 'none';
         if ((inpId === 's-from' || inpId === 's-to') && typeof planJourney === 'function') {
+          syncSearchClearBtns();
           planJourney();
         }
       }, true);
@@ -4796,6 +5088,18 @@
     (() => {
       const t = localDateStr();
       ['s-date', 'o-date'].forEach(id => { const el = document.getElementById(id); if (el && !el.value) el.value = t; });
+      const timeSel = document.getElementById('s-time');
+      if (timeSel && timeSel.options.length <= 1) {
+        for (let h = 5; h <= 23; h++) {
+          for (const m of [0, 30]) {
+            if (h === 23 && m === 30) continue;
+            const lbl = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+            const opt = document.createElement('option');
+            opt.value = lbl; opt.textContent = lbl;
+            timeSel.appendChild(opt);
+          }
+        }
+      }
     })();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
