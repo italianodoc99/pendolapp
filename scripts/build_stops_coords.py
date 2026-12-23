@@ -22,6 +22,7 @@ VERIFIED_COORDS = {
     "Piedimonte Matese": [41.3556, 14.3717],
     "Alife": [41.3292, 14.3311],
     "Dragoni": [41.2692, 14.3008],
+    "Dragoni (EWA Telesina)": [41.2535, 14.2890],
     "Alvignano": [41.2422, 14.3408],
     "Caiazzo": [41.1781, 14.3672],
     "Piana di Monte Verna": [41.1683, 14.3314],

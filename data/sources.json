@@ -325,8 +325,24 @@
         "https://www.busgo.it/tickets?trip_type=one_way&pickup=4&destination=8"
       ],
       "type": "html_tickets",
-      "notes": "Orari reali estratti per San Giorgio del Sannio - Benevento - Telese - Dragoni - Baia e Latina - Caianello <-> Roma Tiburtina & Roma Fiumicino.",
+      "notes": "Orari reali estratti per San Giorgio del Sannio - Benevento - Telese - Dragoni (EWA Telesina) - Baia e Latina - Caianello <-> Roma Tiburtina & Roma Fiumicino.",
       "lastChecked": "2026-12-22",
+      "pdfHashes": {}
+    },
+    {
+      "id": "atm_molise",
+      "name": "ATM Molise",
+      "region": "inter",
+      "outputFile": "data/operators/atm_molise.js",
+      "status": "verified",
+      "urls": [
+        "https://www.atm-molise.it/linee/",
+        "https://www.atm-molise.it/wp-content/uploads/2026/06/Roma-dal-01sett2026.pdf",
+        "https://www.atm-molise.it/wp-content/uploads/2026/11/Isernia-Pescara_11_2026.pdf"
+      ],
+      "type": "pdf_index",
+      "notes": "Linee interregionali Campobasso/Termoli-Bojano-Isernia-Venafro-Roma Tiburtina, Isernia-Pescara e linee regionali Molise (C501, CB012, CB021, CB023, CB030, CB032).",
+      "lastChecked": "2026-12-23",
       "pdfHashes": {}
     }
   ]

@@ -14,6 +14,10 @@ window.PENDOL_STOP_COORDS = {
     41.2692,
     14.3008
   ],
+  "Dragoni (EWA Telesina)": [
+    41.2535,
+    14.289
+  ],
   "Alvignano": [
     41.2422,
     14.3408
@@ -1401,5 +1405,77 @@ window.PENDOL_STOP_COORDS = {
   "Nola - Via Stella, Case Popolari": [
     40.9221,
     14.5404
+  ],
+  "Campobasso": [
+    41.5603,
+    14.6627
+  ],
+  "Isernia": [
+    41.596,
+    14.2333
+  ],
+  "Bojano": [
+    41.4842,
+    14.4717
+  ],
+  "Termoli": [
+    42.0022,
+    14.9967
+  ],
+  "Trivento": [
+    41.7781,
+    14.5514
+  ],
+  "Frosolone": [
+    41.5997,
+    14.4447
+  ],
+  "Sepino": [
+    41.4083,
+    14.6186
+  ],
+  "Ferrazzano": [
+    41.5306,
+    14.6714
+  ],
+  "Pescara": [
+    42.4683,
+    14.2044
+  ],
+  "Chieti Scalo": [
+    42.3694,
+    14.1369
+  ],
+  "San Salvo": [
+    42.0456,
+    14.7311
+  ],
+  "San Salvo Marina": [
+    42.0672,
+    14.7772
+  ],
+  "Vasto": [
+    42.1122,
+    14.7064
+  ],
+  "Montenero di Bisaccia": [
+    41.9647,
+    14.7836
+  ],
+  "Portocannone": [
+    41.9203,
+    15.0128
+  ],
+  "Campomarino": [
+    41.9564,
+    15.0342
+  ],
+  "Petacciato": [
+    42.0156,
+    14.8617
+  ],
+  "Palata": [
+    41.8861,
+    14.7889
   ]
 };

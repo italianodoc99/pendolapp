@@ -878,6 +878,7 @@
     }
 
     .wp-row {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -933,6 +934,64 @@
       cursor: pointer;
       font-family: var(--font);
       margin-bottom: 12px;
+    }
+
+    .route-opts-box {
+      display: none;
+      margin: 6px 0 12px;
+      padding: 10px 12px;
+      background: var(--surf2);
+      border: 1px solid var(--bord);
+      border-radius: var(--r);
+    }
+    .route-opts-box.open { display: block; }
+    .route-opts-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .route-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--rsm);
+      border: 1.5px solid var(--bord);
+      background: var(--surf);
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .route-opt:last-child { margin-bottom: 0; }
+    .route-opt.active {
+      border-color: var(--green);
+      background: var(--green-l);
+    }
+    .route-opt-main { font-size: 13px; font-weight: 600; color: var(--txt); }
+    .route-opt-sub { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+    .route-opt.active .route-opt-main { color: var(--green-dd); }
+    .pickup-toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surf2);
+      border: 1px solid var(--bord);
+      border-radius: var(--rsm);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .pickup-toggle-row input {
+      margin-top: 2px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--green);
+      flex-shrink: 0;
     }
 
     /* JOURNEY PLANNER */
@@ -2108,10 +2167,21 @@
           <label class="dt-pill" style="padding:4px 10px;">
             <span>🕐</span>
             <select class="dt-select" id="s-time" onchange="syncSearchClearBtns();planJourney()">
+              <option value="now" selected>Da adesso</option>
               <option value="">Qualsiasi ora</option>
             </select>
           </label>
           <button class="inp-clr" id="clr-s-time" onclick="clearFilter('time')" title="Rimuovi filtro orario">✕</button>
+          <label class="dt-pill" style="padding:4px 10px;">
+            <span>⏱</span>
+            <select class="dt-select" id="s-maxdur" onchange="setFDSelect(this.value)">
+              <option value="any">Durata: tutte</option>
+              <option value="60">Max 1h</option>
+              <option value="90">Max 1h 30</option>
+              <option value="120">Max 2h</option>
+              <option value="180">Max 3h</option>
+            </select>
+          </label>
         </div>
       </div>
       <div class="af-bar" id="active-filters-bar"></div>
@@ -2125,12 +2195,6 @@
         <div class="fp" id="fw1" onclick="setFW(10,this)">Max 10 min</div>
         <div class="fp" id="fw2" onclick="setFW(20,this)">Max 20 min</div>
         <div class="fp" id="fw3" onclick="setFW(30,this)">Max 30 min</div>
-        <div style="width:1px;background:var(--bord);flex-shrink:0;margin:4px 0;"></div>
-        <div class="fp active" id="fd0" onclick="setFD('any',this)">Qualsiasi durata</div>
-        <div class="fp" id="fd1" onclick="setFD(60,this)">⏱ Max 1h</div>
-        <div class="fp" id="fd2" onclick="setFD(90,this)">⏱ Max 1h 30</div>
-        <div class="fp" id="fd3" onclick="setFD(120,this)">⏱ Max 2h</div>
-        <div class="fp" id="fd4" onclick="setFD(180,this)">⏱ Max 3h</div>
       </div>
       <div class="sort-row">
         <span class="sort-lbl" id="s-count" style="flex:1;font-size:13px;color:var(--txt2);"></span>
@@ -2194,7 +2258,7 @@
         </div>
         <label class="form-lbl">Fermate intermedie (opzionale)</label>
         <div class="wp-list" id="wp-list"></div>
-        <button class="add-wp-btn" onclick="addWaypoint()">+ Aggiungi fermata intermedia</button>
+        <button type="button" class="add-wp-btn" onclick="addWaypoint()">+ Aggiungi fermata intermedia</button>
         <label class="form-lbl">Dove vai?</label>
         <div class="ac-wrap">
           <input class="form-inp" id="o-to" placeholder="Es. Napoli Monte Sant'Angelo" autocomplete="off"
@@ -2219,6 +2283,7 @@
               mappa</div>
           </div>
         </div>
+        <div class="route-opts-box" id="o-route-opts"></div>
         <div style="display:flex;gap:10px;">
           <div style="flex:1;">
             <label class="form-lbl">Orario partenza</label>
@@ -2248,9 +2313,17 @@
           <div class="day-chip active" onclick="this.classList.toggle('active')">Gio</div>
           <div class="day-chip active" onclick="this.classList.toggle('active')">Ven</div>
           <div class="day-chip" onclick="this.classList.toggle('active')">Sab</div>
+          <div class="day-chip" onclick="this.classList.toggle('active')">Dom</div>
         </div>
         <label class="form-lbl">Connessione bus / metro</label>
         <input class="form-inp" id="o-transit" placeholder="Es. Bus ANM R2, Metro L1 (opzionale)">
+        <label class="pickup-toggle-row">
+          <input type="checkbox" id="o-allow-detour" checked>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--txt);">🚗 Disponibile a brevi fermate lungo il percorso</div>
+            <div style="font-size:11px;color:var(--txt2);margin-top:2px;line-height:1.35;">I pendolari nei paesi lungo la strada che scegli potranno chiederti in chat una fermata veloce.</div>
+          </div>
+        </label>
         <button class="btn btn-p" style="margin-bottom:24px;" id="publish-btn" onclick="publishRide()">Pubblica
           passaggio</button>
       </div>
@@ -2532,6 +2605,10 @@
             <div class="mic" style="background:var(--green-l);">💬</div>
             <div style="flex:1;font-size:14px;">Messaggi</div><span>›</span>
           </div>
+          <div class="menu-i" onclick="openReportModal()">
+            <div class="mic" style="background:var(--coral-l);">🐞</div>
+            <div style="flex:1;font-size:14px;">Segnala errore o orario</div><span>›</span>
+          </div>
         </div>
         <div style="padding:4px 16px 8px;font-size:13px;color:var(--txt3);" id="prof-email"></div>
         <div style="padding:0 16px 24px;">
@@ -2674,6 +2751,31 @@
       </div>
     </div>
 
+    <!-- MODAL SEGNALAZIONE BETA -->
+    <div id="ov-report" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1200;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeReportModal()">
+      <div style="background:var(--surf);border-radius:var(--r);max-width:400px;width:100%;padding:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);border:1px solid var(--bord);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:16px;font-weight:600;color:var(--txt);">🐞 Segnala errore o orario</div>
+          <button type="button" onclick="closeReportModal()" style="background:none;border:none;font-size:20px;color:var(--txt2);cursor:pointer;line-height:1;">×</button>
+        </div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:10px;line-height:1.4;">Aiutaci a migliorare la beta! Segnala un orario sbagliato, una fermata mancante, un cambio strano o un bug.</div>
+        <label class="form-lbl">Tipo di segnalazione</label>
+        <select class="form-inp" id="rep-cat" style="margin-bottom:8px;">
+          <option value="orario">🚌 Orario sbagliato o mancante</option>
+          <option value="cambio">🔄 Cambio / coincidenza errata</option>
+          <option value="fermata">📍 Fermata o comune mancante</option>
+          <option value="bug">🐞 Bug dell'app</option>
+          <option value="idea">💡 Suggerimento</option>
+        </select>
+        <label class="form-lbl">Tratta / linea (opzionale)</label>
+        <input class="form-inp" id="rep-route" placeholder="Es. Alife → Napoli, AIR 18-CE" style="margin-bottom:8px;">
+        <label class="form-lbl">Dettagli</label>
+        <textarea class="form-inp" id="rep-msg" rows="3" placeholder="Descrivi cosa non torna (es. corsa delle 07:30 soppressa, non ferma a...)" style="resize:vertical;margin-bottom:10px;font-family:var(--font);"></textarea>
+        <div id="rep-status" style="font-size:12px;margin-bottom:8px;display:none;"></div>
+        <button type="button" class="btn btn-p" id="rep-submit" onclick="submitBetaReport()">Invia segnalazione</button>
+      </div>
+    </div>
+
     <!-- OVERLAY -->
     <div id="overlay" onclick="if(event.target===this)closeOverlay()">
       <div class="ov-sheet" id="ov-content"></div>
@@ -2699,6 +2801,7 @@
   <script src="data/operators/caputo.js"></script>
   <script src="data/operators/dimaio.js"></script>
   <script src="data/operators/busgo.js"></script>
+  <script src="data/operators/atm_molise.js"></script>
   <script src="data/operators/community.js"></script>
 
   <script>
@@ -2714,7 +2817,7 @@
       'showMyRides', 'deleteRide', 'editRide', 'saveRideEdit', 'showMyBookings',
       'confirmBooking', 'cancelBooking', 'openReviewModal', 'pickStar', 'submitReview',
       'toggleTransitMap', 'pickNodeForSearch', 'searchNearbyTowns',
-      'setFD', 'setTimeMode', 'setSearchDateOffset', 'onSearchDateManual',
+      'setFD', 'setFDSelect', 'setTimeMode', 'setSearchDateOffset', 'onSearchDateManual',
       'clearSearchInput', 'clearFilter', 'resetSearchParams', 'syncSearchClearBtns', 'swapSearchEndpoints'
     ].forEach(function (fn) {
       window[fn] = function () {
@@ -2917,7 +3020,7 @@
 
     function renderHomeRides() {
       let list = _homeDateFilter
-        ? allRides.filter(r => !r.date || r.date === _homeDateFilter)
+        ? allRides.filter(r => rideValidForDate(r, _homeDateFilter))
         : allRides.slice();
       if (nearMeActive && userLat != null && userLng != null) {
         list = list.map(r => ({ ...r, _dist: distKm(userLat, userLng, r.lat || 41.07, r.lng || 14.33) }))
@@ -2932,10 +3035,34 @@
       }
     }
 
-    function listenRides() {
-      // Filtra solo passaggi da oggi in poi (ora locale)
-      const todayStr = localDateStr();
+    function applyRidesSnapshot(docs, todayStr) {
+      allRides = docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => !r.date || r.date >= todayStr || (Array.isArray(r.days) && r.days.length > 0))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.depTime || '').localeCompare(b.depTime || ''));
 
+      // Invalida cache journeys — i dati sono cambiati
+      window._journeyCacheKey = null;
+      window._journeyCache = null;
+
+      renderHomeRides();
+
+      // Debounce su liveSearch — evita ricalcoli ad ogni snapshot
+      if (!window._liveSearchDebounced) {
+        window._liveSearchDebounced = window._debounce(() => {
+          if (typeof window.planJourney === 'function') window.planJourney();
+        }, 300);
+      }
+      window._liveSearchDebounced();
+
+      // Conta i miei passaggi
+      const mine = allRides.filter(r => r.driverId === currentUser?.uid).length;
+      const myEl = document.getElementById('my-rides-count');
+      if (myEl) myEl.textContent = mine || '';
+    }
+
+    function listenRides() {
+      const todayStr = localDateStr();
       const q = query(
         collection(db, 'rides'),
         where('date', '>=', todayStr),
@@ -2946,26 +3073,13 @@
 
       if (window._ridesUnsub) { window._ridesUnsub(); window._ridesUnsub = null; }
       window._ridesUnsub = onSnapshot(q, snap => {
-        allRides = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        // Invalida cache journeys — i dati sono cambiati
-        window._journeyCacheKey = null;
-        window._journeyCache = null;
-
-        renderHomeRides();
-
-        // Debounce su liveSearch — evita ricalcoli ad ogni snapshot
-        if (!window._liveSearchDebounced) {
-          window._liveSearchDebounced = window._debounce(() => {
-            if (typeof window.planJourney === 'function') window.planJourney();
-          }, 500);
-        }
-        window._liveSearchDebounced();
-
-        // Conta i miei passaggi
-        const mine = allRides.filter(r => r.driverId === currentUser?.uid).length;
-        const myEl = document.getElementById('my-rides-count');
-        if (myEl) myEl.textContent = mine || '';
+        applyRidesSnapshot(snap.docs, todayStr);
+      }, err => {
+        console.warn('Firestore composite query fallback:', err.message);
+        const fallbackQ = query(collection(db, 'rides'), limit(200));
+        window._ridesUnsub = onSnapshot(fallbackQ, snap => {
+          applyRidesSnapshot(snap.docs, todayStr);
+        });
       });
     }
 
@@ -3074,20 +3188,44 @@
       }, 100);
     };
 
-    // ── autocomplete Nominatim ────────────────────────────────────────────────────
+    // ── autocomplete locale (fermate/comuni) + Nominatim ─────────────────────────
     let acTimers = {};
     window.acSearch = (inp, listId) => {
       const val = inp.value.trim();
       const list = document.getElementById(listId);
-      if (val.length < 3) { list.classList.remove('open'); return; }
+      if (!list) return;
+      if (val.length < 2) { list.classList.remove('open'); return; }
+
+      // 1. Suggerimenti locali istantanei (fermate, hub e comuni conosciuti)
+      const qLow = val.toLowerCase();
+      const localMatches = (typeof getAutocompletePlaces === 'function' ? getAutocompletePlaces() : [])
+        .filter(p => p.toLowerCase().includes(qLow))
+        .slice(0, 5);
+
+      const renderLocal = () => localMatches.map(p => {
+        const c = typeof getStopCoords === 'function' ? getStopCoords(p) : null;
+        const lat = c ? c.lat : 0;
+        const lng = c ? c.lng : 0;
+        return `<div class="ac-item" onclick="acSelect('${safeStr(inp.id)}','${safeStr(listId)}','${safeStr(p)}',${lat},${lng})">
+          <div class="ac-icon">🚌</div>
+          <div><div class="ac-main">${escapeHtml(p)}</div><div class="ac-sub">Fermata / comune PendolApp</div></div>
+        </div>`;
+      }).join('');
+
+      if (localMatches.length) {
+        list.innerHTML = renderLocal();
+        list.classList.add('open');
+      } else {
+        list.classList.remove('open');
+      }
+
+      if (val.length < 3) return;
       clearTimeout(acTimers[listId]);
-      // FIX: debounce già presente (400ms) — invariato, era già corretto
       acTimers[listId] = setTimeout(async () => {
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val + ' Campania')}&format=json&limit=5&countrycodes=it&accept-language=it`);
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val + ' Italia')}&format=json&limit=4&countrycodes=it&accept-language=it`);
           const data = await res.json();
-          if (!data.length) { list.classList.remove('open'); return; }
-          list.innerHTML = data.map(d => {
+          const nomHtml = (data || []).map(d => {
             const parts = d.display_name.split(',');
             const main = parts[0].trim();
             const sub = parts.slice(1, 3).join(',').trim();
@@ -3096,20 +3234,29 @@
           <div><div class="ac-main">${escapeHtml(main)}</div><div class="ac-sub">${escapeHtml(sub)}</div></div>
         </div>`;
           }).join('');
+          const combinedHtml = renderLocal() + nomHtml;
+          if (!combinedHtml) { list.classList.remove('open'); return; }
+          list.innerHTML = combinedHtml;
           list.classList.add('open');
-        } catch (e) { list.classList.remove('open'); }
+        } catch (e) {
+          if (!localMatches.length) list.classList.remove('open');
+        }
       }, 400);
     };
     window.acSelect = (inpId, listId, name, lat, lng) => {
       const inp = document.getElementById(inpId);
+      if (!inp) return;
       const short = name.split(',')[0].trim();
       inp.value = short;
-      inp.dataset.lat = lat;
-      inp.dataset.lng = lng;
+      if (lat || lng) {
+        inp.dataset.lat = lat;
+        inp.dataset.lng = lng;
+      }
       inp.dataset.full = name;
-      document.getElementById(listId).classList.remove('open');
-      if (inpId === 'o-from') { pickedLat = parseFloat(lat); pickedLng = parseFloat(lng); updatePickerMap(); }
-      if (inpId === 'o-to') { pickedArrLat = parseFloat(lat); pickedArrLng = parseFloat(lng); updatePickerMap(); }
+      document.getElementById(listId)?.classList.remove('open');
+      if (inpId === 'o-from' && (lat || lng)) { pickedLat = parseFloat(lat); pickedLng = parseFloat(lng); updatePickerMap(); }
+      if (inpId === 'o-to' && (lat || lng)) { pickedArrLat = parseFloat(lat); pickedArrLng = parseFloat(lng); updatePickerMap(); }
+      if (inpId.startsWith('wp-') && pickedLat && pickedArrLat) { fetchPickerRoutes(); }
     };
     document.addEventListener('click', e => {
       if (!e.target.closest('.ac-wrap')) document.querySelectorAll('.ac-list').forEach(l => l.classList.remove('open'));
@@ -3124,25 +3271,152 @@
       const colors = ['#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6'];
       const color = colors[(wpCount - 1) % 4];
       const row = document.createElement('div');
-      row.className = 'wp-row'; row.id = id + '-row';
+      row.className = 'wp-row ac-wrap'; row.id = id + '-row';
       row.innerHTML = `<div class="wp-dot" style="background:${color};"></div>
-    <input class="wp-inp" id="${id}" placeholder="Es. Aversa, Afragola..." autocomplete="off" oninput="acSearch(this,'ac-${id}')">
+    <input class="wp-inp" id="${id}" placeholder="Es. Dragoni, Caiazzo, Caserta..." autocomplete="off" oninput="acSearch(this,'ac-${id}')">
     <div class="ac-list" id="ac-${id}" style="top:100%;position:absolute;left:0;right:0;z-index:300;"></div>
-    <button class="wp-del" onclick="removeWaypoint('${id}-row')">×</button>`;
+    <button type="button" class="wp-del" onclick="removeWaypoint('${id}-row')">×</button>`;
       document.getElementById('wp-list').appendChild(row);
       waypoints.push({ id, lat: null, lng: null });
+      row.querySelector('.wp-inp')?.focus();
     };
     window.removeWaypoint = rowId => {
       const row = document.getElementById(rowId);
       if (row) row.remove();
+      const baseId = rowId.replace(/-row$/, '');
+      waypoints = waypoints.filter(w => w.id !== baseId);
+      if (pickedLat && pickedArrLat) fetchPickerRoutes();
     };
 
-    // ── map picker — partenza + arrivo ────────────────────────────────────────────
+    // ── map picker — partenza + arrivo + scelta percorso OSRM ─────────────────────
     let pickerMarkerFrom = null;
     let pickerMarkerTo = null;
     let pickerClickCount = 0;
     let pickedArrLat = null;
     let pickedArrLng = null;
+    let _pickerRoutes = [];
+    let _pickerRouteIdx = 0;
+    let _pickerRouteLayers = [];
+
+    function simplifyTrack(coordsLngLat, maxPts = 24) {
+      if (!Array.isArray(coordsLngLat) || !coordsLngLat.length) return [];
+      const n = coordsLngLat.length;
+      if (n <= maxPts) {
+        return coordsLngLat.map(c => ({ la: +Number(c[1]).toFixed(4), lo: +Number(c[0]).toFixed(4) }));
+      }
+      const out = [];
+      for (let i = 0; i < maxPts; i++) {
+        const idx = Math.round(i * (n - 1) / (maxPts - 1));
+        const c = coordsLngLat[idx];
+        out.push({ la: +Number(c[1]).toFixed(4), lo: +Number(c[0]).toFixed(4) });
+      }
+      return out;
+    }
+
+    function clearPickerRouteLayers() {
+      if (!mapPicker) return;
+      _pickerRouteLayers.forEach(l => { try { mapPicker.removeLayer(l); } catch (e) {} });
+      _pickerRouteLayers = [];
+    }
+
+    function fmtDurShort(mins) {
+      return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60 ? (mins % 60) + 'm' : ''}`.trim();
+    }
+
+    window.selectPickerRoute = (idx) => {
+      if (!_pickerRoutes.length) return;
+      _pickerRouteIdx = Math.max(0, Math.min(idx, _pickerRoutes.length - 1));
+      clearPickerRouteLayers();
+      if (mapPicker) {
+        // Prima disegna le alternative (tratteggiate), poi quella selezionata sopra
+        _pickerRoutes.forEach((rt, i) => {
+          if (i === _pickerRouteIdx || !rt.latLngs?.length) return;
+          const poly = L.polyline(rt.latLngs, { color: '#64748b', weight: 4, opacity: 0.55, dashArray: '6 6' })
+            .addTo(mapPicker)
+            .on('click', () => window.selectPickerRoute(i));
+          _pickerRouteLayers.push(poly);
+        });
+        const sel = _pickerRoutes[_pickerRouteIdx];
+        if (sel?.latLngs?.length) {
+          const poly = L.polyline(sel.latLngs, { color: '#1D9E75', weight: 5, opacity: 0.9 }).addTo(mapPicker);
+          _pickerRouteLayers.push(poly);
+          try { mapPicker.fitBounds(poly.getBounds(), { padding: [26, 26] }); } catch (e) {}
+        }
+      }
+      const box = document.getElementById('o-route-opts');
+      if (!box) return;
+      const depVal = document.getElementById('o-time')?.value || '07:15';
+      const depM = typeof toMins === 'function' ? toMins(depVal) : null;
+      box.classList.add('open');
+      box.innerHTML = `<div class="route-opts-title"><span>🛣️ ${_pickerRoutes.length > 1 ? 'Conferma il percorso che farai' : 'Percorso stimato'}</span><span style="font-size:11px;font-weight:500;color:var(--txt2);">${_pickerRoutes.length > 1 ? _pickerRoutes.length + ' opzioni' : 'OSRM'}</span></div>`
+        + _pickerRoutes.map((rt, i) => {
+          const arrTxt = depM != null ? ` · arrivo ~${fromMins(depM + rt.durMins)}` : '';
+          const via = rt.summary ? `via ${rt.summary}` : `Percorso ${i + 1}`;
+          return `<div class="route-opt${i === _pickerRouteIdx ? ' active' : ''}" onclick="selectPickerRoute(${i})">
+            <div>
+              <div class="route-opt-main">${escapeHtml(via)}</div>
+              <div class="route-opt-sub">⏱ ${fmtDurShort(rt.durMins)} · ${rt.distKm} km${escapeHtml(arrTxt)}</div>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:${i === _pickerRouteIdx ? 'var(--green-d)' : 'var(--txt3)'};">${i === _pickerRouteIdx ? '✓ Scelto' : 'Scegli'}</div>
+          </div>`;
+        }).join('');
+    };
+
+    async function fetchPickerRoutes() {
+      const box = document.getElementById('o-route-opts');
+      if (!pickedLat || !pickedLng || !pickedArrLat || !pickedArrLng) {
+        _pickerRoutes = [];
+        clearPickerRouteLayers();
+        if (box) { box.classList.remove('open'); box.innerHTML = ''; }
+        return;
+      }
+      if (box) {
+        box.classList.add('open');
+        box.innerHTML = '<div style="font-size:12px;color:var(--txt2);">🛣️ Calcolo percorsi alternativi…</div>';
+      }
+      const wpCoords = Array.from(document.querySelectorAll('.wp-inp'))
+        .map(el => ({ la: parseFloat(el.dataset.lat), lo: parseFloat(el.dataset.lng) }))
+        .filter(c => Number.isFinite(c.la) && Number.isFinite(c.lo));
+      const allPts = [
+        `${pickedLng},${pickedLat}`,
+        ...wpCoords.map(c => `${c.lo},${c.la}`),
+        `${pickedArrLng},${pickedArrLat}`
+      ].join(';');
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${allPts}?alternatives=3&overview=simplified&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.code === 'Ok' && Array.isArray(data.routes) && data.routes.length) {
+          _pickerRoutes = data.routes.slice(0, 3).map((r, i) => {
+            const coords = r.geometry?.coordinates || [];
+            const summary = (r.legs || []).map(l => l.summary).filter(Boolean).join(' → ');
+            return {
+              summary: summary || `Percorso ${i + 1}`,
+              durMins: Math.max(5, Math.round((r.duration || 600) / 60)),
+              distKm: Math.max(1, Math.round((r.distance || 1000) / 100) / 10),
+              track: simplifyTrack(coords, 24),
+              latLngs: coords.map(c => [c[1], c[0]])
+            };
+          });
+          window.selectPickerRoute(0);
+          return;
+        }
+      } catch (e) { /* fallback geometrico sotto */ }
+      const d = distKm(pickedLat, pickedLng, pickedArrLat, pickedArrLng);
+      const roadKm = Math.max(1, Math.round(d * 1.25 * 10) / 10);
+      const durMins = Math.max(8, Math.round(roadKm / 55 * 60));
+      _pickerRoutes = [{
+        summary: 'Percorso diretto stimato',
+        durMins,
+        distKm: roadKm,
+        track: [
+          { la: +pickedLat.toFixed(4), lo: +pickedLng.toFixed(4) },
+          { la: +pickedArrLat.toFixed(4), lo: +pickedArrLng.toFixed(4) }
+        ],
+        latLngs: [[pickedLat, pickedLng], [pickedArrLat, pickedArrLng]]
+      }];
+      window.selectPickerRoute(0);
+    }
 
     function iconDot(color) {
       return L.divIcon({ html: `<div style="background:${color};width:18px;height:18px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`, className: '', iconAnchor: [9, 9] });
@@ -3166,7 +3440,10 @@
         if (pickerMarkerTo) mapPicker.removeLayer(pickerMarkerTo);
         pickerMarkerTo = L.marker([pickedArrLat, pickedArrLng], { icon: iconDot('#D85A30') }).addTo(mapPicker);
         revGeocode(pickedArrLat, pickedArrLng, 'o-arrival-lbl');
-        if (pickedLat) mapPicker.fitBounds([[pickedLat, pickedLng], [pickedArrLat, pickedArrLng]], { padding: [30, 30] });
+        if (pickedLat) {
+          mapPicker.fitBounds([[pickedLat, pickedLng], [pickedArrLat, pickedArrLng]], { padding: [30, 30] });
+          fetchPickerRoutes();
+        }
       }
     };
 
@@ -3184,12 +3461,14 @@
             if (pickerMarkerFrom) mapPicker.removeLayer(pickerMarkerFrom);
             pickerMarkerFrom = L.marker([pickedLat, pickedLng], { icon: iconDot('#1D9E75') }).addTo(mapPicker).bindPopup('Partenza').openPopup();
             revGeocode(pickedLat, pickedLng, 'o-meeting');
+            if (pickedArrLat && pickedArrLng) fetchPickerRoutes();
           } else {
             pickedArrLat = e.latlng.lat; pickedArrLng = e.latlng.lng;
             if (pickerMarkerTo) mapPicker.removeLayer(pickerMarkerTo);
             pickerMarkerTo = L.marker([pickedArrLat, pickedArrLng], { icon: iconDot('#D85A30') }).addTo(mapPicker).bindPopup('Arrivo').openPopup();
             revGeocode(pickedArrLat, pickedArrLng, 'o-arrival-lbl');
             mapPicker.fitBounds([[pickedLat, pickedLng], [pickedArrLat, pickedArrLng]], { padding: [30, 30] });
+            fetchPickerRoutes();
           }
         });
       }, 200);
@@ -3252,22 +3531,49 @@
       try {
         const snap = await getDoc(doc(db, 'users', currentUser.uid));
         const p = snap.exists() ? snap.data() : {};
-        await addDoc(collection(db, 'rides'), {
+        const fromC = (!pickedLat || !pickedLng) && typeof getStopCoords === 'function' ? getStopCoords(from) : null;
+        const toC = (!pickedArrLat || !pickedArrLng) && typeof getStopCoords === 'function' ? getStopCoords(to) : null;
+        const finalLat = pickedLat || fromC?.lat || 41.0761;
+        const finalLng = pickedLng || fromC?.lng || 14.3320;
+        const finalArrLat = pickedArrLat || toC?.lat || null;
+        const finalArrLng = pickedArrLng || toC?.lng || null;
+        const chosenRoute = _pickerRoutes[_pickerRouteIdx] || null;
+        const estMins = chosenRoute?.durMins
+          || (finalArrLat && finalArrLng ? Math.max(8, Math.round(distKm(finalLat, finalLng, finalArrLat, finalArrLng) * 1.25 / 55 * 60)) : 45);
+        const depM = typeof toMins === 'function' ? toMins(time) : null;
+        const calcArrTime = depM != null ? fromMins(depM + estMins) : '';
+        const allowDetour = document.getElementById('o-allow-detour')?.checked !== false;
+        const ridePayload = {
           driverId: currentUser.uid,
           driverName: p.name || currentUser.displayName || 'Anonimo',
           driverType: p.type || 'pendolare',
           rating: p.rating || 5.0,
-          from, to, depTime: time, arrTime: '',
+          from, to, depTime: time, arrTime: calcArrTime, durMins: estMins,
           price, seats: window._selSeats,
           days,
           transit, meetingPoint: (meeting && meeting !== 'Tocca la mappa') ? meeting : from,
           arrivalPoint: (arrivalLabel && arrivalLabel !== 'Tocca la mappa') ? arrivalLabel : to,
           waypoints: wps,
-          lat: pickedLat || 41.0761, lng: pickedLng || 14.3320,
-          arrLat: pickedArrLat, arrLng: pickedArrLng,
+          routeSummary: chosenRoute?.summary || '',
+          routeTrack: chosenRoute?.track || [],
+          allowDetour,
+          lat: finalLat, lng: finalLng,
+          arrLat: finalArrLat, arrLng: finalArrLng,
           date: document.getElementById('o-date')?.value || localDateStr(),
           status: 'active', createdAt: serverTimestamp()
-        });
+        };
+        const docRef = await addDoc(collection(db, 'rides'), ridePayload);
+        // Aggiornamento ottimistico immediato di allRides + invalidazione cache
+        if (!allRides.some(x => x.id === docRef.id)) {
+          allRides.unshift({ id: docRef.id, ...ridePayload });
+        }
+        window._journeyCacheKey = null;
+        window._journeyCache = null;
+        renderHomeRides();
+        const mineCnt = allRides.filter(r => r.driverId === currentUser?.uid).length;
+        const myEl = document.getElementById('my-rides-count');
+        if (myEl) myEl.textContent = mineCnt || '';
+        if (typeof window.planJourney === 'function') window.planJourney();
         btn.disabled = false; btn.textContent = 'Pubblica passaggio';
         document.getElementById('o-from').value = '';
         document.getElementById('o-to').value = '';
@@ -3276,6 +3582,9 @@
         document.getElementById('o-arrival-lbl').textContent = 'Tocca la mappa';
         document.getElementById('o-price').value = '';
         document.getElementById('wp-list').innerHTML = '';
+        const rbox = document.getElementById('o-route-opts');
+        if (rbox) { rbox.classList.remove('open'); rbox.innerHTML = ''; }
+        _pickerRoutes = []; _pickerRouteIdx = 0; clearPickerRouteLayers();
         pickerClickCount = 0; pickedArrLat = null; pickedArrLng = null;
         if (pickerMarkerFrom) { mapPicker.removeLayer(pickerMarkerFrom); pickerMarkerFrom = null; }
         if (pickerMarkerTo) { mapPicker.removeLayer(pickerMarkerTo); pickerMarkerTo = null; }
@@ -3671,7 +3980,8 @@
 
     window.setFC = (v, el) => { filterCambi = v; document.querySelectorAll('[id^="fp"]').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
     window.setFW = (v, el) => { filterWait = v; document.querySelectorAll('[id^="fw"]').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
-    window.setFD = (v, el) => { filterMaxDur = v; document.querySelectorAll('[id^="fd"]').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
+    window.setFD = (v, el) => { filterMaxDur = v; const sel = document.getElementById('s-maxdur'); if (sel) sel.value = String(v); planJourney(); };
+    window.setFDSelect = (val) => { filterMaxDur = val === 'any' ? 'any' : parseInt(val, 10); planJourney(); };
     window.setSrt = (v, el) => { sortMode = v; document.querySelectorAll('.sort-btn').forEach(e => e.classList.remove('active')); el.classList.add('active'); planJourney(); };
     window.setTimeMode = (mode, el) => {
       timeMode = mode;
@@ -3736,8 +4046,10 @@
         const el = document.getElementById('fw0');
         if (el) setFW('any', el);
       } else if (which === 'dur') {
-        const el = document.getElementById('fd0');
-        if (el) setFD('any', el);
+        filterMaxDur = 'any';
+        const sel = document.getElementById('s-maxdur');
+        if (sel) sel.value = 'any';
+        planJourney();
       }
     };
 
@@ -3745,7 +4057,7 @@
       const sf = document.getElementById('s-from'); if (sf) sf.value = '';
       const st = document.getElementById('s-to'); if (st) st.value = '';
       const sd = document.getElementById('s-date'); if (sd) sd.value = localDateStr();
-      const stm = document.getElementById('s-time'); if (stm) stm.value = '';
+      const stm = document.getElementById('s-time'); if (stm) stm.value = 'now';
       document.getElementById('sd-oggi')?.classList.add('active');
       document.getElementById('sd-domani')?.classList.remove('active');
       timeMode = 'dep_after';
@@ -3758,8 +4070,7 @@
       document.querySelectorAll('[id^="fw"]').forEach(e => e.classList.remove('active'));
       document.getElementById('fw0')?.classList.add('active');
       filterMaxDur = 'any';
-      document.querySelectorAll('[id^="fd"]').forEach(e => e.classList.remove('active'));
-      document.getElementById('fd0')?.classList.add('active');
+      const selDur = document.getElementById('s-maxdur'); if (selDur) selDur.value = 'any';
       sortMode = 'dep';
       document.querySelectorAll('.sort-btn').forEach(e => e.classList.remove('active'));
       document.getElementById('sb3')?.classList.add('active');
@@ -3773,8 +4084,14 @@
       if (!bar) return;
       const pills = [];
       const tmVal = (document.getElementById('s-time')?.value || '').trim();
-      if (tmVal) {
-        const mLbl = { dep_after: 'Parti dopo', dep_before: 'Parti entro', arr_before: 'Arriva entro' }[timeMode] || 'Ora';
+      const dateVal = (document.getElementById('s-date')?.value || '').trim();
+      const isToday = !dateVal || dateVal === localDateStr();
+      if (tmVal === 'now' && isToday) {
+        const now = new Date();
+        const nowStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        pills.push(`<span class="af-chip">🕐 Da adesso (${nowStr}) <button onclick="clearFilter('time')" title="Mostra tutta la giornata">✕</button></span>`);
+      } else if (tmVal && tmVal !== 'now') {
+        const mLbl = { dep_after: 'Parti dopo', arr_before: 'Arriva entro' }[timeMode] || 'Ora';
         pills.push(`<span class="af-chip">🕐 ${mLbl} ${escapeHtml(tmVal)} <button onclick="clearFilter('time')" title="Rimuovi">✕</button></span>`);
       }
       if (filterCambi !== 'any') {
@@ -3800,11 +4117,18 @@
       if (filterWait !== 'any') jj = jj.filter(j => j.cambi === 0 || (j.transferWait != null && j.transferWait <= filterWait));
       if (filterMaxDur !== 'any') jj = jj.filter(j => j.totalMins != null && j.totalMins <= filterMaxDur);
       const timeVal = (document.getElementById('s-time')?.value || '').trim();
-      if (timeVal) {
+      const dateVal = (document.getElementById('s-date')?.value || '').trim();
+      const isToday = !dateVal || dateVal === localDateStr();
+      if (timeVal === 'now') {
+        if (isToday) {
+          const now = new Date();
+          const nowM = now.getHours() * 60 + now.getMinutes();
+          jj = jj.filter(j => (toMins(j.depTime) ?? -1) >= nowM);
+        }
+      } else if (timeVal) {
         const tMin = toMins(timeVal);
         if (tMin != null) {
           if (timeMode === 'dep_after') jj = jj.filter(j => (toMins(j.depTime) ?? -1) >= tMin);
-          else if (timeMode === 'dep_before') jj = jj.filter(j => (toMins(j.depTime) ?? 9999) <= tMin);
           else if (timeMode === 'arr_before') jj = jj.filter(j => (toMins(j.arrTime) ?? 9999) <= tMin);
         }
       }
@@ -3819,12 +4143,141 @@
       if (m == null) return '--:--';
       return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     }
+    function ridePoints(ride) {
+      return [ride.from, ...(ride.waypoints || []), ride.to].filter(Boolean);
+    }
+
+    function ridePointIndex(ride, q) {
+      if (!q) return -1;
+      const pts = ridePoints(ride);
+      const qCl = typeof getHubCluster === 'function' ? getHubCluster(q) : null;
+      const qN = qCl ? normalizeStop(qCl.name) : normalizeStop(q);
+      if (!qN) return -1;
+      for (let i = 0; i < pts.length; i++) {
+        if (stopMatchesQuery(normalizeStop(pts[i]), qN, qCl)) return i;
+      }
+      return -1;
+    }
+
     function rideMatches(ride, q) {
       if (!q) return true;
-      const ql = q.toLowerCase();
-      return (ride.from || '').toLowerCase().includes(ql) ||
-        (ride.to || '').toLowerCase().includes(ql) ||
-        (ride.waypoints || []).some(w => w.toLowerCase().includes(ql));
+      return ridePointIndex(ride, q) >= 0;
+    }
+
+    function rideMatchesSegment(ride, from, to) {
+      const idxF = ridePointIndex(ride, from);
+      const idxT = ridePointIndex(ride, to);
+      if (idxF < 0 || idxT < 0 || idxT <= idxF) return null;
+      return { idxF, idxT, totalPts: ridePoints(ride).length };
+    }
+
+    function rideValidForDate(ride, dateStr) {
+      if (!dateStr) return true;
+      const days = ride.days || [];
+      if (Array.isArray(days) && days.length) {
+        const dow = new Date(dateStr + 'T12:00:00').getDay(); // 0=Dom..6=Sab
+        const map = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+        const label = map[dow];
+        if (days.some(d => d.toLowerCase().startsWith(label.toLowerCase()))) return true;
+        return ride.date === dateStr;
+      }
+      return !ride.date || ride.date === dateStr;
+    }
+
+    function estimateRideTotalMins(ride) {
+      if (ride.durMins && ride.durMins > 0) return Math.round(ride.durMins);
+      const dep = toMins(ride.depTime);
+      const arr = toMins(ride.arrTime);
+      if (dep != null && arr != null && arr > dep) return arr - dep;
+      const cA = (ride.lat && ride.lng) ? { lat: ride.lat, lng: ride.lng } : getStopCoords(ride.from);
+      const cB = (ride.arrLat && ride.arrLng) ? { lat: ride.arrLat, lng: ride.arrLng } : getStopCoords(ride.to);
+      if (cA && cB) {
+        const d = distKm(cA.lat, cA.lng, cB.lat, cB.lng);
+        return Math.max(8, Math.round(d * 1.25 / 55 * 60));
+      }
+      return 45;
+    }
+
+    function estimateRideSegment(ride, idxF, idxT) {
+      const dep0 = toMins(ride.depTime);
+      if (dep0 == null) return null;
+      const totalMins = estimateRideTotalMins(ride);
+      const pts = ridePoints(ride);
+      const spans = Math.max(1, pts.length - 1);
+      const startOff = Math.round(totalMins * idxF / spans);
+      const endOff = Math.max(startOff + 5, Math.round(totalMins * idxT / spans));
+      const depM = dep0 + startOff;
+      const arrM = dep0 + endOff;
+      return { depM, arrM, depTime: fromMins(depM), arrTime: fromMins(arrM), segMins: Math.max(5, arrM - depM) };
+    }
+
+    function findAlongRouteRidePickup(ride, fromQuery, toQuery) {
+      if (ride.allowDetour === false) return null;
+      const dep0 = toMins(ride.depTime);
+      if (dep0 == null) return null;
+      // La destinazione dell'utente deve coincidere con la destinazione (o un waypoint successivo) dell'auto
+      const idxT = ridePointIndex(ride, toQuery);
+      if (idxT <= 0) return null;
+      // Se il passaggio ferma già direttamente alla partenza dell'utente, è già coperto da Fase 1
+      if (ridePointIndex(ride, fromQuery) >= 0) return null;
+
+      const pC = getStopCoords(fromQuery);
+      if (!pC) return null;
+      const totalMins = estimateRideTotalMins(ride);
+      const track = Array.isArray(ride.routeTrack) ? ride.routeTrack : [];
+
+      if (track.length >= 2) {
+        let bestDist = Infinity, bestIdx = -1;
+        const maxIdx = Math.max(1, Math.floor(track.length * 0.9));
+        for (let i = 0; i < maxIdx; i++) {
+          const pt = track[i];
+          const la = pt.la ?? pt.lat, lo = pt.lo ?? pt.lng;
+          if (!Number.isFinite(la) || !Number.isFinite(lo)) continue;
+          const d = distKm(pC.lat, pC.lng, la, lo);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        if (bestIdx >= 0 && bestDist <= 7.0) {
+          const frac = bestIdx / Math.max(1, track.length - 1);
+          const pickM = dep0 + Math.round(totalMins * frac);
+          const arrM = dep0 + totalMins;
+          const detourMins = Math.max(2, Math.round(bestDist * 2.2));
+          return {
+            distKm: bestDist,
+            detourMins,
+            estPickupTime: fromMins(pickM),
+            estArrTime: fromMins(arrM),
+            estSegMins: Math.max(5, arrM - pickM),
+            usedTrack: true
+          };
+        }
+        return null;
+      }
+
+      // Fallback geometrico per passaggi senza traccia OSRM
+      const aC = (ride.lat && ride.lng) ? { lat: ride.lat, lng: ride.lng } : getStopCoords(ride.from);
+      const bC = (ride.arrLat && ride.arrLng) ? { lat: ride.arrLat, lng: ride.arrLng } : getStopCoords(ride.to);
+      if (!aC || !bC) return null;
+      const dAB = distKm(aC.lat, aC.lng, bC.lat, bC.lng);
+      if (dAB < 4) return null;
+      const dAP = distKm(aC.lat, aC.lng, pC.lat, pC.lng);
+      const dPB = distKm(pC.lat, pC.lng, bC.lat, bC.lng);
+      const detourKm = (dAP + dPB) - dAB;
+      const maxDetour = Math.min(12, Math.max(5, dAB * 0.22));
+      if (dAP > 1.0 && dPB > 1.0 && dAP < dAB && dPB < dAB && detourKm <= maxDetour) {
+        const frac = dAP / (dAP + dPB);
+        const pickM = dep0 + Math.round(totalMins * frac);
+        const arrM = dep0 + totalMins;
+        const approxDist = Math.max(0.5, detourKm / 2);
+        return {
+          distKm: approxDist,
+          detourMins: Math.max(2, Math.round(detourKm * 1.4)),
+          estPickupTime: fromMins(pickM),
+          estArrTime: fromMins(arrM),
+          estSegMins: Math.max(5, arrM - pickM),
+          usedTrack: false
+        };
+      }
+      return null;
     }
 
     // ── Nodi fisici (Hub Clusters), Alias fermate e Autocomplete da data/nodes.js ──
@@ -3924,10 +4377,9 @@
     function stopMatchesQuery(stopN, qN, qCluster) {
       if (!qN) return true;
       if (stopN === qN) return true;
-      if (qCluster) {
-        const sCl = _STOP_TO_CLUSTER.get(stopN);
-        if (sCl && sCl.id === qCluster.id) return true;
-      }
+      const sCl = _STOP_TO_CLUSTER.get(stopN);
+      if (qCluster && sCl) return sCl.id === qCluster.id;
+      if (sCl && sCl.carOnly) return false;
       if (stopN.includes(qN)) return true;
       const words = qN.split(/\s+/).filter(w => w.length > 3);
       if (words.length >= 2 && words.every(w => stopN.includes(w))) return true;
@@ -3960,22 +4412,62 @@
         if (isSchoolPeriod(dateStr)) return false;
       }
       if ((v === 'FE6' || v === 'A6') && dayOfWeek === 0) return false;
+      if (v === 'FES' && dayOfWeek !== 0) return false;
       return true;
+    }
+
+    // ── Indice invertito fermata -> linee (pre-calcolato una sola volta) ─────────
+    let _routeIndex = null;
+    function getRouteIndex() {
+      if (_routeIndex) return _routeIndex;
+      const ops = window._OPERATORS || window.PENDOL_OPERATORS || [];
+      const byNode = new Map();
+      const allEntries = [];
+      for (const op of ops) {
+        for (const line of (op.lines || [])) {
+          const allStops = line.stops || [];
+          const stopsN = allStops.map(s => normalizeStop(s));
+          const nodeKeys = allStops.map(s => nodeKey(s));
+          const entry = { op, line, allStops, stopsN, nodeKeys };
+          allEntries.push(entry);
+          const seenK = new Set();
+          for (const k of nodeKeys) {
+            if (!k || seenK.has(k)) continue;
+            seenK.add(k);
+            if (!byNode.has(k)) byNode.set(k, []);
+            byNode.get(k).push(entry);
+          }
+        }
+      }
+      _routeIndex = { byNode, allEntries };
+      return _routeIndex;
     }
 
     function transitForRoute(from, to, dateStr) {
       const results = [];
-      const ops = window._OPERATORS || window.PENDOL_OPERATORS;
-      if (!ops || !ops.length) return results;
+      const idx = getRouteIndex();
+      if (!idx.allEntries.length) return results;
 
       const fCl = getHubCluster(from), tCl = getHubCluster(to);
       const fq = fCl ? normalizeStop(fCl.name) : normalizeStop(from);
       const tq = tCl ? normalizeStop(tCl.name) : normalizeStop(to);
       if (!fq || !tq) return results;
-      if (nodeKey(from) === nodeKey(to)) return results;
+      const fKey = nodeKey(from), tKey = nodeKey(to);
+      if (fKey === tKey) return results;
 
       const selDate = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
       const dayOfWeek = selDate.getDay();
+
+      // Usa l'indice invertito se entrambi i nodi sono noti (da 664 linee a ~2-15!)
+      const fList = idx.byNode.get(fKey);
+      const tList = idx.byNode.get(tKey);
+      let candidates;
+      if (fList && tList) {
+        const tSet = new Set(tList);
+        candidates = fList.filter(e => tSet.has(e));
+      } else {
+        candidates = idx.allEntries;
+      }
 
       const findTime = (times, qN, qCl) => {
         if (!times) return null;
@@ -3986,63 +4478,66 @@
         return null;
       };
 
-      for (const op of ops) {
+      for (const { op, line, allStops, stopsN: allStopsN } of candidates) {
         if (op.noSun && dayOfWeek === 0) continue;
-        for (const line of (op.lines || [])) {
-          if (line.noSun && dayOfWeek === 0) continue;
-          if (line.onlySun && dayOfWeek !== 0) continue;
+        if (line.noSun && dayOfWeek === 0) continue;
+        if (line.onlySun && dayOfWeek !== 0) continue;
 
-          const allStops = line.stops || [];
-          const allStopsN = allStops.map(s => normalizeStop(s));
-          const idxF = allStopsN.findIndex(s => stopMatchesQuery(s, fq, fCl));
-          const idxT = allStopsN.findIndex((s, i) => i > idxF && stopMatchesQuery(s, tq, tCl));
-          if (idxF < 0 || idxT < 0) continue;
+        const idxF = allStopsN.findIndex(s => stopMatchesQuery(s, fq, fCl));
+        if (idxF < 0) continue;
+        const idxT = allStopsN.findIndex((s, i) => i > idxF && stopMatchesQuery(s, tq, tCl));
+        if (idxT < 0) continue;
 
-          for (const dep of (line.deps || [])) {
-            const t = dep.t || dep.time;
-            if (!t || !depValidForDate(dep, dayOfWeek, dateStr)) continue;
+        for (const dep of (line.deps || [])) {
+          const t = dep.t || dep.time;
+          if (!t || !depValidForDate(dep, dayOfWeek, dateStr)) continue;
 
-            let depTime = t;
-            let arrTime = null;
-            let depStop = allStops[idxF] || dep.s || from;
-            let arrStop = allStops[idxT] || to;
-            let segMins = line.dur || 60;
+          let depTime = t;
+          let arrTime = null;
+          let depStop = allStops[idxF] || dep.s || from;
+          let arrStop = allStops[idxT] || to;
+          let segMins = line.dur || 60;
 
-            if (dep.times) {
-              const fHit = findTime(dep.times, fq, fCl);
-              const tHit = findTime(dep.times, tq, tCl);
-              // Se dep.times è presente, rappresenta le fermate EFFETTIVAMENTE servite da questa corsa:
-              // se manca partenza o arrivo, la corsa NON ferma lì -> scarta (evita falsi positivi come SMCV -> M.S.A.)
-              if (!fHit || !tHit) continue;
-              const d = toMins(fHit.time), a = toMins(tHit.time);
-              if (d == null || a == null || a <= d) continue;
-              depTime = fHit.time;
-              arrTime = tHit.time;
-              depStop = fHit.stop;
-              arrStop = tHit.stop;
-              segMins = a - d;
-            } else {
-              const startIdx = dep.s ? allStopsN.findIndex(s => stopMatchesQuery(s, normalizeStop(dep.s), getHubCluster(dep.s))) : 0;
-              if (startIdx > idxF) continue;
-              if (allStops.length > 1) {
-                segMins = Math.max(5, Math.round((line.dur || 60) * (idxT - idxF) / (allStops.length - 1)));
-                if (idxF > Math.max(0, startIdx)) {
-                  const offsetF = Math.round((line.dur || 60) * (idxF - Math.max(0, startIdx)) / (allStops.length - 1));
-                  const dm = toMins(t);
-                  if (dm != null) depTime = fromMins(dm + offsetF);
-                }
+          if (dep.times) {
+            const fHit = findTime(dep.times, fq, fCl);
+            const tHit = findTime(dep.times, tq, tCl);
+            // Se dep.times è presente, rappresenta le fermate EFFETTIVAMENTE servite da questa corsa:
+            // se manca partenza o arrivo, la corsa NON ferma lì -> scarta (evita falsi positivi come SMCV -> M.S.A.)
+            if (!fHit || !tHit) continue;
+            const d = toMins(fHit.time), a = toMins(tHit.time);
+            if (d == null || a == null || a <= d) continue;
+            depTime = fHit.time;
+            arrTime = tHit.time;
+            depStop = fHit.stop;
+            arrStop = tHit.stop;
+            segMins = a - d;
+          } else {
+            const startIdx = dep.s ? allStopsN.findIndex(s => stopMatchesQuery(s, normalizeStop(dep.s), getHubCluster(dep.s))) : 0;
+            if (startIdx > idxF) continue;
+            if (allStops.length > 1) {
+              segMins = Math.max(5, Math.round((line.dur || 60) * (idxT - idxF) / (allStops.length - 1)));
+              if (idxF > Math.max(0, startIdx)) {
+                const offsetF = Math.round((line.dur || 60) * (idxF - Math.max(0, startIdx)) / (allStops.length - 1));
+                const dm = toMins(t);
+                if (dm != null) depTime = fromMins(dm + offsetF);
               }
             }
-
-            results.push({
-              type: 'transit', operator: op.name, operatorId: op.id,
-              lineName: line.name, lineNum: line.num || op.id.slice(0, 4).toUpperCase(),
-              officialUrl: line.url || op.url || '',
-              color: op.color, fg: op.fg,
-              depTime, arrTime, depOriginTime: t, icon: op.icon || '🚌',
-              depStop, arrStop, segMins
-            });
           }
+
+          if (!dep._servedKeys) {
+            dep._servedKeys = dep.times
+              ? new Set(Object.keys(dep.times).map(k => nodeKey(k)))
+              : new Set(allStops.map(k => nodeKey(k)));
+          }
+
+          results.push({
+            type: 'transit', operator: op.name, operatorId: op.id,
+            lineName: line.name, lineNum: line.num || op.id.slice(0, 4).toUpperCase(),
+            officialUrl: line.url || op.url || '',
+            color: op.color, fg: op.fg,
+            depTime, arrTime, depOriginTime: t, icon: op.icon || '🚌',
+            depStop, arrStop, segMins, servedKeys: dep._servedKeys
+          });
         }
       }
       return results;
@@ -4107,6 +4602,7 @@
     }
 
     window._invalidateDynamicHubs = () => {
+      _routeIndex = null;
       _dynamicHubs = null;
       _transferGraph = null;
       _transferGraphDate = null;
@@ -4116,13 +4612,13 @@
     };
 
     function buildJourneys(from, to, dateStr) {
-      const MAX_DIRECT    = 8;
-      const SOFT_P3       = 20;
-      const SOFT_P4       = 20;
-      const SOFT_P5A      = 12;
-      const SOFT_P5B      = 12;
-      const FINAL_CHANGE1 = 10;
-      const FINAL_CHANGE2 = 6;
+      const MAX_DIRECT    = 250;
+      const SOFT_P3       = 40;
+      const SOFT_P4       = 80;
+      const SOFT_P5A      = 24;
+      const SOFT_P5B      = 24;
+      const FINAL_CHANGE1 = 40;
+      const FINAL_CHANGE2 = 15;
       const MAX_WAIT_CEIL = 180; // filtro filterWait applicato dopo sulla copia, MAI in cache!
 
       const b0 = [];
@@ -4148,30 +4644,56 @@
         return window._transitCache[key];
       };
 
-      // Filtra i passaggi carpooling per la data selezionata
+      // Filtra i passaggi carpooling per la data selezionata (supporta anche giorni ricorrenti Lun-Sab)
       const ridesForDate = dateStr
-        ? allRides.filter(r => !r.date || r.date === dateStr)
+        ? allRides.filter(r => rideValidForDate(r, dateStr))
         : allRides;
 
       const fromKey = nodeKey(from);
       const toKey = nodeKey(to);
 
-      // ── Fase 1: corse dirette ride ───────────────────────────────────────────
+      // ── Fase 1: corse dirette ride (direzione + cluster/alias + durata realistica) ──
       for (const r of ridesForDate) {
         if (b0.length >= MAX_DIRECT) break;
-        if (!rideMatches(r, from) || !rideMatches(r, to)) continue;
-        const dep = toMins(r.depTime);
-        if (dep == null) continue;
-        const arr = toMins(r.arrTime) || (dep + 60);
+        const segMatch = rideMatchesSegment(r, from, to);
+        if (!segMatch) continue;
+        const seg = estimateRideSegment(r, segMatch.idxF, segMatch.idxT);
+        if (!seg) continue;
         addTo(b0, MAX_DIRECT, {
           id: 'd_' + r.id, cambi: 0,
-          totalMins: Math.max(5, arr - dep), totalPrice: parseFloat(r.price || 0),
-          depTime: r.depTime, arrTime: r.arrTime || fromMins(arr),
+          totalMins: seg.segMins, totalPrice: parseFloat(r.price || 0),
+          depTime: seg.depTime, arrTime: seg.arrTime,
           steps: [{
             type: 'ride', icon: '🚗', bg: 'var(--green-l)',
             title: (r.from || '') + ' → ' + (r.to || ''),
-            sub: 'Con ' + (r.driverName || 'guidatore'),
-            time: r.depTime + ' – ' + (r.arrTime || fromMins(arr)),
+            sub: 'Con ' + (r.driverName || 'guidatore') + (r.routeSummary ? ' · via ' + r.routeSummary : ''),
+            time: seg.depTime + ' – ' + seg.arrTime,
+            price: parseFloat(r.price || 0), rideId: r.id,
+            driverId: r.driverId, driverName: r.driverName
+          }]
+        });
+      }
+
+      // ── Fase 1b: passaggi auto "di passaggio" lungo il tragitto (Chiedi fermata) ──
+      for (const r of ridesForDate) {
+        if (b0.length >= MAX_DIRECT) break;
+        const pick = findAlongRouteRidePickup(r, from, to);
+        if (!pick) continue;
+        const kmStr = pick.distKm < 1 ? '< 1 km' : `~${pick.distKm.toFixed(1)} km`;
+        const viaTxt = r.routeSummary ? ` · via ${r.routeSummary}` : '';
+        const prefill = `Ciao ${r.driverName || ''}! Ho visto il tuo passaggio ${r.from} → ${r.to} delle ${r.depTime}. Riusciresti a fare una fermata veloce a ${from}?`;
+        addTo(b0, MAX_DIRECT, {
+          id: 'pick_' + r.id, cambi: 0,
+          isPickupRequest: true,
+          pickupInfo: `Di passaggio a ${kmStr} da ${from} (deviazione ~${pick.detourMins} min${viaTxt})`,
+          pickupPrefill: prefill,
+          totalMins: pick.estSegMins, totalPrice: parseFloat(r.price || 0),
+          depTime: pick.estPickupTime, arrTime: pick.estArrTime,
+          steps: [{
+            type: 'ride', icon: '🚗', bg: 'var(--amber-l)',
+            title: (r.from || '') + ' → ' + (r.to || '') + ' (su richiesta da ' + from + ')',
+            sub: 'Con ' + (r.driverName || 'guidatore') + ' · partenza ' + r.depTime + ' da ' + (r.from || ''),
+            time: '~' + pick.estPickupTime + ' – ' + pick.estArrTime,
             price: parseFloat(r.price || 0), rideId: r.id,
             driverId: r.driverId, driverName: r.driverName
           }]
@@ -4187,7 +4709,7 @@
         const arr = t.arrTime || fromMins(depM + mins);
         const timeStr = t.depTime + ' → ' + arr;
         addTo(b0, MAX_DIRECT, {
-          id: 't_' + t.operatorId + '_' + t.depTime + '_' + t.depStop, cambi: 0,
+          id: 't_' + t.operatorId + '_' + t.lineName + '_' + t.depTime + '_' + t.depStop, cambi: 0,
           totalMins: mins, totalPrice: 0,
           depTime: t.depTime, arrTime: arr,
           steps: [{
@@ -4200,42 +4722,44 @@
 
       const allHubs = getDynamicHubs();
       const graph = getTransferGraph(dateStr);
-      const ridesFromOrigin = ridesForDate.filter(r => rideMatches(r, from));
+      const ridesFromOrigin = ridesForDate.filter(r => ridePointIndex(r, from) >= 0);
+      const ridesToDest = ridesForDate.filter(r => ridePointIndex(r, to) > 0);
       const hubsFromOrigin = [...(graph.get(fromKey) || [])].filter(h => h !== fromKey && h !== toKey);
 
-      // ── Fase 3: ride → transit via hub (1 cambio) ────────────────────────────
+      // ── Fase 3a: ride → transit via hub (1 cambio) ───────────────────────────
       for (const hub of allHubs) {
         if (b1a.length >= SOFT_P3) break;
         if (hub === fromKey || hub === toKey) continue;
         const hubLabel = nodeDisplayName(hub);
-        const ridesTo = ridesFromOrigin.filter(r => rideMatches(r, hubLabel) || nodeKey(r.to || '') === hub);
+        const ridesTo = ridesFromOrigin
+          .map(r => ({ ride: r, m: rideMatchesSegment(r, from, hubLabel) }))
+          .filter(x => x.m);
         if (!ridesTo.length) continue;
         const transitFrom = cachedTransit(hub, to);
         if (!transitFrom.length) continue;
         const minWalk = nodeWalkMins(hub);
-        for (const ride of ridesTo) {
+        for (const { ride, m } of ridesTo) {
           if (b1a.length >= SOFT_P3) break;
-          const dep = toMins(ride.depTime);
-          if (dep == null) continue;
-          const rArr = toMins(ride.arrTime) || (dep + 60);
+          const seg = estimateRideSegment(ride, m.idxF, m.idxT);
+          if (!seg) continue;
           for (const t of transitFrom) {
             if (b1a.length >= SOFT_P3) break;
             const tDep = toMins(t.depTime); if (tDep == null) continue;
-            const wait = tDep - rArr;
+            const wait = tDep - seg.arrM;
             if (wait < minWalk || wait > MAX_WAIT_CEIL) continue;
             const tSeg = t.segMins || 60;
             const tArrMins = toMins(t.arrTime) || (tDep + tSeg);
             addTo(b1a, SOFT_P3, {
               id: 'c_' + ride.id + '_' + hub + '_' + t.operatorId + '_' + t.depTime,
               cambi: 1, transferNode: hubLabel, transferWait: wait,
-              totalMins: Math.max(10, tArrMins - dep), totalPrice: parseFloat(ride.price || 0),
-              depTime: ride.depTime, arrTime: fromMins(tArrMins),
+              totalMins: Math.max(10, tArrMins - seg.depM), totalPrice: parseFloat(ride.price || 0),
+              depTime: seg.depTime, arrTime: fromMins(tArrMins),
               steps: [
                 {
                   type: 'ride', icon: '🚗', bg: 'var(--green-l)',
                   title: (ride.from || '') + ' → ' + hubLabel,
                   sub: 'Con ' + (ride.driverName || 'guidatore'),
-                  time: ride.depTime + ' – ' + fromMins(rArr),
+                  time: seg.depTime + ' – ' + seg.arrTime,
                   price: parseFloat(ride.price || 0), rideId: ride.id,
                   driverId: ride.driverId, driverName: ride.driverName
                 },
@@ -4244,6 +4768,54 @@
                   type: 'transit', icon: t.icon, bg: t.color || 'var(--blue-l)',
                   title: t.lineName, sub: t.operator + ' da ' + t.depStop,
                   time: t.depTime + ' → ' + fromMins(tArrMins), officialUrl: t.officialUrl
+                }
+              ]
+            });
+          }
+        }
+      }
+
+      // ── Fase 3b: transit → ride via hub (1 cambio, Bus/Treno + Auto) ─────────
+      for (const hub of hubsFromOrigin) {
+        if (b1a.length >= SOFT_P3) break;
+        const hubLabel = nodeDisplayName(hub);
+        const matchingRides = ridesToDest
+          .map(r => ({ ride: r, m: rideMatchesSegment(r, hubLabel, to) }))
+          .filter(x => x.m);
+        if (!matchingRides.length) continue;
+        const t1List = cachedTransit(from, hub);
+        if (!t1List.length) continue;
+        const minWalk = nodeWalkMins(hub);
+        for (const t1 of t1List) {
+          if (b1a.length >= SOFT_P3) break;
+          if (t1.servedKeys && t1.servedKeys.has(toKey)) continue;
+          const t1Dep = toMins(t1.depTime); if (t1Dep == null) continue;
+          const t1ArrMins = toMins(t1.arrTime) || (t1Dep + (t1.segMins || 60));
+          for (const { ride, m } of matchingRides) {
+            if (b1a.length >= SOFT_P3) break;
+            const seg = estimateRideSegment(ride, m.idxF, m.idxT);
+            if (!seg) continue;
+            const wait = seg.depM - t1ArrMins;
+            if (wait < minWalk || wait > MAX_WAIT_CEIL) continue;
+            addTo(b1a, SOFT_P3, {
+              id: 'tr_' + t1.operatorId + '_' + t1.depTime + '_' + hub + '_' + ride.id,
+              cambi: 1, transferNode: hubLabel, transferWait: wait,
+              totalMins: Math.max(10, seg.arrM - t1Dep), totalPrice: parseFloat(ride.price || 0),
+              depTime: t1.depTime, arrTime: seg.arrTime,
+              steps: [
+                {
+                  type: 'transit', icon: t1.icon, bg: t1.color || 'var(--blue-l)',
+                  title: t1.lineName, sub: t1.operator + ' · ' + t1.depStop,
+                  time: t1.depTime + ' → ' + fromMins(t1ArrMins), officialUrl: t1.officialUrl
+                },
+                { type: 'transfer', node: hubLabel, wait },
+                {
+                  type: 'ride', icon: '🚗', bg: 'var(--green-l)',
+                  title: hubLabel + ' → ' + (ride.to || to),
+                  sub: 'Con ' + (ride.driverName || 'guidatore'),
+                  time: seg.depTime + ' – ' + seg.arrTime,
+                  price: parseFloat(ride.price || 0), rideId: ride.id,
+                  driverId: ride.driverId, driverName: ride.driverName
                 }
               ]
             });
@@ -4262,10 +4834,14 @@
         const minWalk = nodeWalkMins(hub);
         for (const t1 of t1List) {
           if (b1b.length >= SOFT_P4) break;
+          // Se t1 arriva già direttamente a destinazione, non ha senso scendere prima per cambiare
+          if (t1.servedKeys && t1.servedKeys.has(toKey)) continue;
           const t1Dep = toMins(t1.depTime); if (t1Dep == null) continue;
           const t1ArrMins = toMins(t1.arrTime) || (t1Dep + (t1.segMins || 60));
           for (const t2 of t2List) {
             if (b1b.length >= SOFT_P4) break;
+            // Se t2 passa già per il comune di partenza, non ha senso fare il cambio (evita loop Alife->Dragoni->Alife->Piedimonte)
+            if (t2.servedKeys && t2.servedKeys.has(fromKey)) continue;
             const t2Dep = toMins(t2.depTime); if (t2Dep == null) continue;
             const wait = t2Dep - t1ArrMins;
             const trEval = evaluateTransfer(t1, t2, minWalk, wait);
@@ -4295,7 +4871,9 @@
       }
 
       // ── Fase 5: 2 cambi navigando SOLO nodi connessi nel grafo ───────────────
-      const candidateHub1 = [...new Set([
+      // Se esistono già >= 5 collegamenti diretti (non solo richieste fermata), salta la ricerca a 2 cambi
+      const realDirectCount = b0.filter(j => !j.isPickupRequest).length;
+      const candidateHub1 = realDirectCount >= 5 ? [] : [...new Set([
         ...hubsFromOrigin,
         ...ridesFromOrigin.map(r => nodeKey(r.to || '')).filter(k => k && k !== fromKey && k !== toKey)
       ])];
@@ -4321,16 +4899,20 @@
           // 5a: ride -> transit -> transit
           for (const ride of ridesTo1) {
             if (b2a.length >= SOFT_P5A) break;
-            const dep = toMins(ride.depTime); if (dep == null) continue;
-            const rArr = toMins(ride.arrTime) || (dep + 60);
+            const m1 = rideMatchesSegment(ride, from, hub1Label);
+            if (!m1) continue;
+            const seg1 = estimateRideSegment(ride, m1.idxF, m1.idxT);
+            if (!seg1) continue;
             for (const t2 of t2List) {
               if (b2a.length >= SOFT_P5A) break;
+              if (t2.servedKeys && t2.servedKeys.has(toKey)) continue;
               const t2Dep = toMins(t2.depTime); if (t2Dep == null) continue;
-              const wait1 = t2Dep - rArr;
+              const wait1 = t2Dep - seg1.arrM;
               if (wait1 < minWalk1 || wait1 > MAX_WAIT_CEIL) continue;
               const t2ArrMins = toMins(t2.arrTime) || (t2Dep + (t2.segMins || 60));
               for (const t3 of t3List) {
                 if (b2a.length >= SOFT_P5A) break;
+                if (t3.servedKeys && t3.servedKeys.has(hub1)) continue;
                 const t3Dep = toMins(t3.depTime); if (t3Dep == null) continue;
                 const wait2 = t3Dep - t2ArrMins;
                 if (wait2 < minWalk2 || wait2 > MAX_WAIT_CEIL) continue;
@@ -4338,14 +4920,14 @@
                 addTo(b2a, SOFT_P5A, {
                   id: 'c2_' + ride.id + '_' + hub1 + '_' + t2.depTime + '_' + hub2 + '_' + t3.depTime,
                   cambi: 2, transferNode: hub1Label + ' · ' + hub2Label, transferWait: Math.max(wait1, wait2),
-                  totalMins: Math.max(15, t3ArrMins - dep), totalPrice: parseFloat(ride.price || 0),
-                  depTime: ride.depTime, arrTime: fromMins(t3ArrMins),
+                  totalMins: Math.max(15, t3ArrMins - seg1.depM), totalPrice: parseFloat(ride.price || 0),
+                  depTime: seg1.depTime, arrTime: fromMins(t3ArrMins),
                   steps: [
                     {
                       type: 'ride', icon: '🚗', bg: 'var(--green-l)',
                       title: (ride.from || '') + ' → ' + hub1Label,
                       sub: 'Con ' + (ride.driverName || 'guidatore'),
-                      time: ride.depTime + ' – ' + fromMins(rArr),
+                      time: seg1.depTime + ' – ' + seg1.arrTime,
                       price: parseFloat(ride.price || 0), rideId: ride.id,
                       driverId: ride.driverId, driverName: ride.driverName
                     },
@@ -4370,10 +4952,13 @@
           // 5b: transit -> transit -> transit
           for (const t1 of t1List) {
             if (b2b.length >= SOFT_P5B) break;
+            // Se t1 arriva già a hub2 o a destinazione, scendere a hub1 per cambiare è assurdo
+            if (t1.servedKeys && (t1.servedKeys.has(toKey) || t1.servedKeys.has(hub2))) continue;
             const t1Dep = toMins(t1.depTime); if (t1Dep == null) continue;
             const t1ArrMins = toMins(t1.arrTime) || (t1Dep + (t1.segMins || 60));
             for (const t2 of t2List) {
               if (b2b.length >= SOFT_P5B) break;
+              if (t2.servedKeys && (t2.servedKeys.has(fromKey) || t2.servedKeys.has(toKey))) continue;
               const t2Dep = toMins(t2.depTime); if (t2Dep == null) continue;
               const wait1 = t2Dep - t1ArrMins;
               const tr1 = evaluateTransfer(t1, t2, minWalk1, wait1);
@@ -4381,6 +4966,7 @@
               const t2ArrMins = toMins(t2.arrTime) || (t2Dep + (t2.segMins || 60));
               for (const t3 of t3List) {
                 if (b2b.length >= SOFT_P5B) break;
+                if (t3.servedKeys && (t3.servedKeys.has(fromKey) || t3.servedKeys.has(hub1))) continue;
                 const t3Dep = toMins(t3.depTime); if (t3Dep == null) continue;
                 const wait2 = t3Dep - t2ArrMins;
                 const tr2 = evaluateTransfer(t2, t3, minWalk2, wait2);
@@ -4417,11 +5003,19 @@
         }
       }
 
+      // Scarta deviazioni assurde quando esistono già collegamenti diretti molto più veloci
+      const bestDirect = Math.min(...b0.map(j => j.totalMins || Infinity), Infinity);
+      const keepReasonable = (arr) => Number.isFinite(bestDirect)
+        ? arr.filter(j => j.totalMins <= Math.max(bestDirect * 2.5, bestDirect + 45))
+        : arr;
+
       const byQuality = (a, b) =>
         (a.totalMins - b.totalMins) ||
         ((a.transferWait || 0) - (b.transferWait || 0));
-      b1a.sort(byQuality); b1b.sort(byQuality);
-      b2a.sort(byQuality); b2b.sort(byQuality);
+      const b1aClean = keepReasonable(b1a).sort(byQuality);
+      const b1bClean = keepReasonable(b1b).sort(byQuality);
+      const b2aClean = keepReasonable(b2a).sort(byQuality);
+      const b2bClean = keepReasonable(b2b).sort(byQuality);
       const interleave = (a, b, max) => {
         const out = [];
         const aa = a.slice(), bb = b.slice();
@@ -4431,8 +5025,8 @@
         }
         return out;
       };
-      const b1 = interleave(b1a, b1b, FINAL_CHANGE1);
-      const b2 = interleave(b2a, b2b, FINAL_CHANGE2);
+      const b1 = interleave(b1aClean, b1bClean, FINAL_CHANGE1);
+      const b2 = interleave(b2aClean, b2bClean, FINAL_CHANGE2);
 
       return [...b0, ...b1, ...b2].sort((a, b) => (toMins(a.depTime) || 0) - (toMins(b.depTime) || 0));
     }
@@ -4465,7 +5059,7 @@
       if (!el) return;
 
       const ridesFiltered = dateVal
-        ? allRides.filter(r => !r.date || r.date === dateVal)
+        ? allRides.filter(r => rideValidForDate(r, dateVal))
         : allRides;
 
       if (!from && !to) {
@@ -4517,27 +5111,35 @@
       window._curJourneys = jj;
       const el = document.getElementById('s-results');
       const nearbyBox = (from && to && getStopCoords(from))
-        ? '<div style="margin:12px 16px 18px;padding:12px 14px;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bord);">'
+        ? '<div style="margin:12px 16px 10px;padding:12px 14px;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bord);">'
           + '<div style="font-size:13px;font-weight:600;color:var(--txt);margin-bottom:4px;">📍 Cerca anche in comuni vicini</div>'
           + '<div style="font-size:12px;color:var(--txt2);margin-bottom:8px;">Trova collegamenti da/verso comuni limitrofi' + (nearbyRadiusUsed ? ' (attivo: entro ' + nearbyRadiusUsed + ' km)' : '') + ':</div>'
           + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
           + [5, 10, 15, 25].map(r => '<button class="chip' + (nearbyRadiusUsed === r ? ' active' : '') + '" style="border:1px solid var(--bord);cursor:pointer;" onclick="searchNearbyTowns(' + r + ')">Entro ' + r + ' km</button>').join('')
           + '</div></div>'
         : '';
+      const routeHint = (from && to) ? `${from} → ${to}` : '';
+      const reportFooter = '<div style="margin:8px 16px 20px;text-align:center;">'
+        + '<button type="button" onclick="openReportModal(\'' + safeStr(routeHint) + '\')" style="background:none;border:1px dashed var(--bord-m);border-radius:var(--rfull);padding:6px 14px;font-size:12px;color:var(--txt2);cursor:pointer;font-family:var(--font);">🐞 Orario sbagliato o bug? Segnalalo qui</button>'
+        + '</div>';
       if (!jj.length) {
         window._curJourneys = [];
-        el.innerHTML = '<div class="no-results"><div style="font-size:40px;">🔍</div><div style="font-size:16px;font-weight:500;">Nessun percorso trovato</div><div style="font-size:14px;color:var(--txt2);line-height:1.6;">Prova filtri diversi oppure estendi la ricerca ai comuni vicini.</div>' + (from && to ? '<button class="btn btn-s" style="margin-top:8px;" onclick="goTo(\'sc-offer\',2)">+ Pubblica questo percorso</button>' : '') + '</div>' + nearbyBox;
+        el.innerHTML = '<div class="no-results"><div style="font-size:40px;">🔍</div><div style="font-size:16px;font-weight:500;">Nessun percorso trovato</div><div style="font-size:14px;color:var(--txt2);line-height:1.6;">Prova filtri diversi oppure estendi la ricerca ai comuni vicini.</div>' + (from && to ? '<button class="btn btn-s" style="margin-top:8px;" onclick="goTo(\'sc-offer\',2)">+ Pubblica questo percorso</button>' : '') + '</div>' + nearbyBox + reportFooter;
         return;
       }
       el.innerHTML = jj.map(j => {
-        const nearbyTag = j.nearbyInfo
-          ? '<div style="font-size:11px;font-weight:600;color:var(--green-d);background:var(--green-l);padding:4px 10px;border-radius:var(--rsm);margin-bottom:8px;">📍 ' + escapeHtml(j.nearbyInfo) + '</div>'
-          : '';
-        const cambiB = j.cambi === 0
-          ? '<span class="jbadge">🚀 Diretto</span>'
-          : j.slowWarning
-            ? '<span class="jbadge warn">🔄 ' + j.cambi + ' cambi · ⚠️ percorso lento</span>'
-            : '<span class="jbadge warn">🔄 ' + j.cambi + ' cambio' + (j.cambi > 1 ? 'i' : '') + '</span>';
+        const nearbyTag = j.pickupInfo
+          ? '<div style="font-size:11px;font-weight:600;color:var(--amber-d);background:var(--amber-l);padding:5px 10px;border-radius:var(--rsm);margin-bottom:8px;">🚗 ' + escapeHtml(j.pickupInfo) + '</div>'
+          : j.nearbyInfo
+            ? '<div style="font-size:11px;font-weight:600;color:var(--green-d);background:var(--green-l);padding:4px 10px;border-radius:var(--rsm);margin-bottom:8px;">📍 ' + escapeHtml(j.nearbyInfo) + '</div>'
+            : '';
+        const cambiB = j.isPickupRequest
+          ? '<span class="jbadge warn">💬 Chiedi fermata</span>'
+          : j.cambi === 0
+            ? '<span class="jbadge">🚀 Diretto</span>'
+            : j.slowWarning
+              ? '<span class="jbadge warn">🔄 ' + j.cambi + ' cambi · ⚠️ percorso lento</span>'
+              : '<span class="jbadge warn">🔄 ' + j.cambi + ' cambio' + (j.cambi > 1 ? 'i' : '') + '</span>';
         const dur = j.totalMins < 60 ? j.totalMins + 'min' : Math.floor(j.totalMins / 60) + 'h ' + (j.totalMins % 60 ? j.totalMins % 60 + 'min' : '');
         const timeB = '<span class="jbadge info">⏱ ' + dur + '</span>';
         const priceB = j.totalPrice > 0 ? '<span class="jbadge">€' + j.totalPrice.toFixed(2) + '</span>' : '<span class="jbadge" style="background:var(--surf2);color:var(--txt2);">Gratuito</span>';
@@ -4549,16 +5151,20 @@
           return '<div class="jstep"><div class="jsi" style="background:' + s.bg + ';">' + s.icon + '</div><div class="jsb"><div class="jst">' + escapeHtml(s.title) + '</div><div class="jss">' + escapeHtml(s.sub) + '</div><div class="jstm">' + escapeHtml(s.time) + '</div></div></div>';
         }).join('');
         const hasRide = j.steps.find(s => s.rideId);
-        const actH = hasRide
-          ? '<button class="btn btn-p" style="flex:1;padding:9px;font-size:13px;" onclick="openJDetail(\'' + safeStr(j.id) + '\')">Prenota percorso</button>'
-          : '<a class="btn btn-s" style="flex:1;padding:9px;font-size:13px;text-decoration:none;" href="' + (j.steps.find(s => s.officialUrl)?.officialUrl || '#') + '" target="_blank">Vedi orari ufficiali ↗</a>';
+        const rawUrl = j.steps.find(s => s.officialUrl)?.officialUrl || '';
+        const safeHref = /^https?:\/\//i.test(rawUrl) ? escapeHtml(rawUrl) : '#';
+        const actH = (j.isPickupRequest && hasRide)
+          ? '<button class="btn btn-p" style="flex:1;padding:9px;font-size:13px;" onclick="event.stopPropagation();requestPickupChat(\'' + safeStr(hasRide.driverId || '') + '\',\'' + safeStr(hasRide.driverName || 'Autista') + '\',\'' + safeStr(hasRide.rideId || '') + '\',\'' + safeStr(j.pickupPrefill || '') + '\')">💬 Chiedi fermata a ' + escapeHtml(hasRide.driverName || 'autista') + '</button>'
+          : hasRide
+            ? '<button class="btn btn-p" style="flex:1;padding:9px;font-size:13px;" onclick="openJDetail(\'' + safeStr(j.id) + '\')">Prenota percorso</button>'
+            : '<a class="btn btn-s" style="flex:1;padding:9px;font-size:13px;text-decoration:none;" href="' + safeHref + '" target="_blank" rel="noopener noreferrer">Vedi orari ufficiali ↗</a>';
         return '<div class="jcard" onclick="openJDetail(\'' + safeStr(j.id) + '\')">'
           + nearbyTag
           + '<div class="jhead"><span style="font-size:15px;font-weight:600;font-family:var(--mono);">' + escapeHtml(j.depTime) + '</span><span style="font-size:12px;color:var(--txt2);">→</span><span style="font-size:15px;font-weight:600;font-family:var(--mono);">' + escapeHtml(j.arrTime) + '</span><div style="flex:1;"></div>' + cambiB + ' ' + timeB + ' ' + priceB + '</div>'
           + '<div class="jsteps">' + stepsH + '</div>'
           + '<div class="jfoot">' + actH + '</div>'
           + '</div>';
-      }).join('') + nearbyBox;
+      }).join('') + nearbyBox + reportFooter;
     }
 
     // ── Coordinate fermate, Mappa Nodi (Opzione A) e Ricerca Comuni Vicini ──────
@@ -4618,7 +5224,7 @@
         }
       }
       hits.sort((a, b) => a.km - b.km || b.lineCount - a.lineCount);
-      return hits.slice(0, 4);
+      return hits.slice(0, 12);
     }
 
     window.searchNearbyTowns = (radiusKm) => {
@@ -4634,6 +5240,7 @@
 
       for (const nf of nearFrom) {
         const found = buildJourneys(nf.name, to, dateVal);
+        const isCarOnly = !!getHubCluster(nf.name)?.carOnly;
         for (const j of found.slice(0, 4)) {
           const cid = 'nf_' + nf.name + '_' + j.id;
           if (seenIds.has(cid)) continue;
@@ -4641,7 +5248,7 @@
           combined.push({
             ...j,
             id: cid,
-            nearbyInfo: `Partenza da ${nf.name} (a ${nf.km.toFixed(1)} km da ${from})`
+            nearbyInfo: `Partenza da ${nf.name} (a ${nf.km.toFixed(1)} km da ${from}${isCarOnly ? ' · 🚗 solo in auto' : ''})`
           });
         }
       }
@@ -4992,6 +5599,75 @@
       } catch (e) { console.log('Chat detail error:', e.message); }
     };
 
+    // ── Segnalazione errori / orari (Beta) ────────────────────────────────────────
+    window.openReportModal = (prefillRoute) => {
+      const ov = document.getElementById('ov-report');
+      if (!ov) return;
+      const rt = document.getElementById('rep-route');
+      const msg = document.getElementById('rep-msg');
+      const st = document.getElementById('rep-status');
+      if (rt) {
+        const f = (document.getElementById('s-from')?.value || '').trim();
+        const t = (document.getElementById('s-to')?.value || '').trim();
+        rt.value = prefillRoute || (f && t ? `${f} → ${t}` : '');
+      }
+      if (msg) msg.value = '';
+      if (st) { st.style.display = 'none'; st.textContent = ''; }
+      ov.style.display = 'flex';
+      setTimeout(() => msg?.focus(), 60);
+    };
+    window.closeReportModal = () => {
+      const ov = document.getElementById('ov-report');
+      if (ov) ov.style.display = 'none';
+    };
+    window.submitBetaReport = async () => {
+      const cat = document.getElementById('rep-cat')?.value || 'orario';
+      const route = (document.getElementById('rep-route')?.value || '').trim();
+      const message = (document.getElementById('rep-msg')?.value || '').trim();
+      const st = document.getElementById('rep-status');
+      const btn = document.getElementById('rep-submit');
+      if (message.length < 3) {
+        if (st) { st.style.display = 'block'; st.style.color = 'var(--coral-d)'; st.textContent = 'Scrivi almeno qualche parola di dettaglio.'; }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Invio in corso…'; }
+      try {
+        await addDoc(collection(db, 'reports'), {
+          uid: currentUser?.uid || 'guest',
+          userEmail: currentUser?.email || '',
+          category: cat,
+          route,
+          message: message.slice(0, 2000),
+          searchDate: document.getElementById('s-date')?.value || '',
+          userAgent: navigator.userAgent.slice(0, 180),
+          createdAt: serverTimestamp()
+        });
+        if (st) { st.style.display = 'block'; st.style.color = 'var(--green-d)'; st.textContent = '✓ Grazie! Segnalazione inviata.'; }
+        setTimeout(() => closeReportModal(), 1100);
+      } catch (e) {
+        const summary = `[PendolApp Beta · ${cat}] ${route ? route + ' — ' : ''}${message}`;
+        try { await navigator.clipboard?.writeText(summary); } catch (_) {}
+        if (st) {
+          st.style.display = 'block';
+          st.style.color = 'var(--amber-d)';
+          st.textContent = 'Invio diretto non riuscito: testo copiato negli appunti così puoi incollarlo su WhatsApp!';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Invia segnalazione'; }
+      }
+    };
+
+    window.requestPickupChat = async (driverId, driverName, rideId, prefillText) => {
+      if (!currentUser) { alert('Accedi prima per contattare l\'autista in chat.'); return; }
+      if (!driverId || driverId === currentUser.uid) { alert('Questo è il tuo passaggio!'); return; }
+      await window.openChatWith(driverId, driverName, rideId);
+      const inp = document.getElementById('chat-inp');
+      if (inp && prefillText) {
+        inp.value = prefillText;
+        inp.focus();
+      }
+    };
+
     window.openChatWith = async (otherUid, otherName, rideId) => {
       if (!currentUser) return;
       const chatId = [currentUser.uid, otherUid].sort().join('_');
@@ -5089,7 +5765,7 @@
       const t = localDateStr();
       ['s-date', 'o-date'].forEach(id => { const el = document.getElementById(id); if (el && !el.value) el.value = t; });
       const timeSel = document.getElementById('s-time');
-      if (timeSel && timeSel.options.length <= 1) {
+      if (timeSel && timeSel.options.length <= 2) {
         for (let h = 5; h <= 23; h++) {
           for (const m of [0, 30]) {
             if (h === 23 && m === 30) continue;

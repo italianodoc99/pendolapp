@@ -20,7 +20,7 @@ if (-not (Test-Path $nodesFile)) {
   $errors.Add("File mancante: data/nodes.js")
 }
 
-$validCodes = @('FE6', 'A6', 'SA', 'Sc', 'NS', 'L')
+$validCodes = @('FE6', 'A6', 'SA', 'Sc', 'NS', 'L', 'FES')
 $totalOps = 0
 $totalLines = 0
 $totalDeps = 0

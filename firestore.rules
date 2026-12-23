@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Profili utente: leggibili agli utenti autenticati, scrivibili solo dal proprietario
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Passaggi carpooling: leggibili da tutti (o autenticati), modificabili/eliminabili solo dall'autista
+    match /rides/{rideId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.driverId == request.auth.uid
+        && request.resource.data.from is string
+        && request.resource.data.to is string;
+      allow update, delete: if isSignedIn()
+        && resource.data.driverId == request.auth.uid;
+    }
+
+    // Prenotazioni: accessibili solo al passeggero o all'autista coinvolto
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn()
+        && (resource.data.passengerId == request.auth.uid || resource.data.driverId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.passengerId == request.auth.uid;
+      allow update: if isSignedIn()
+        && (resource.data.passengerId == request.auth.uid || resource.data.driverId == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // Chat private: accessibili SOLO ai partecipanti della conversazione
+    match /chats/{chatId} {
+      allow read: if isSignedIn()
+        && request.auth.uid in resource.data.participants;
+      allow create: if isSignedIn()
+        && request.auth.uid in request.resource.data.participants;
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.participants;
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 2000;
+        allow update, delete: if false;
+      }
+    }
+
+    // Segnalazioni beta (orari errati, cambi assurdi, bug): invio consentito, lettura riservata a Firebase Console
+    match /reports/{reportId} {
+      allow create: if request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && request.resource.data.message.size() <= 2000;
+      allow read, update, delete: if false;
+    }
+  }
+}

@@ -94,6 +94,13 @@ window.PENDOL_NODES = {
       stops: ['Dragoni']
     },
     {
+      id: 'hub:dragoni-ewa',
+      name: 'Dragoni (EWA Telesina)',
+      walkMins: 5,
+      carOnly: true,
+      stops: ['Dragoni (EWA Telesina)']
+    },
+    {
       id: 'hub:piana-mv',
       name: 'Piana di Monte Verna',
       walkMins: 4,
@@ -248,6 +255,42 @@ window.PENDOL_NODES = {
       name: 'Roma Fiumicino',
       walkMins: 6,
       stops: ['Roma Fiumicino', 'Fiumicino']
+    },
+    {
+      id: 'hub:campobasso',
+      name: 'Campobasso',
+      walkMins: 5,
+      stops: ['Campobasso']
+    },
+    {
+      id: 'hub:isernia',
+      name: 'Isernia',
+      walkMins: 5,
+      stops: ['Isernia']
+    },
+    {
+      id: 'hub:bojano',
+      name: 'Bojano',
+      walkMins: 4,
+      stops: ['Bojano']
+    },
+    {
+      id: 'hub:termoli',
+      name: 'Termoli',
+      walkMins: 5,
+      stops: ['Termoli']
+    },
+    {
+      id: 'hub:trivento',
+      name: 'Trivento',
+      walkMins: 4,
+      stops: ['Trivento']
+    },
+    {
+      id: 'hub:pescara',
+      name: 'Pescara',
+      walkMins: 5,
+      stops: ['Pescara']
     }
   ],
 
@@ -310,7 +353,12 @@ window.PENDOL_NODES = {
     'università di salerno': ['universita di salerno', 'fisciano (unisa)', 'unisa', 'fisciano università', 'lancusi università'],
     'roma fiumicino': ['fiumicino', 'aeroporto fiumicino', 'fco', 'fiumicino aeroporto'],
     'aeroporto capodichino': ['capodichino', 'napoli capodichino', 'aeroporto napoli'],
-    'via del monte eav': ['via del monte']
+    'via del monte eav': ['via del monte'],
+    'campobasso': ['campobasso terminal', 'campobasso terminal bus', 'campobasso fs'],
+    'isernia': ['isernia terminal', 'isernia terminal bus', 'isernia fs', 'isernia stazione'],
+    'bojano': ['boiano', 'bojano via cavadini'],
+    'termoli': ['termoli terminal', 'termoli terminal bus', 'termoli fs'],
+    'pescara': ['pescara terminal', 'pescara terminal bus', 'pescara centrale']
   },
 
   // ── Luoghi extra solo carpooling (non coperti dagli operatori attivi) ────────
@@ -332,6 +380,7 @@ window.PENDOL_NODES = {
     'Piedimonte Matese', 'Alife', 'Caiazzo', 'Alvignano', 'Dragoni', 'Piana di Monte Verna',
     'Telese Terme', 'Gioia Sannitica', 'Benevento', 'Vairano Scalo', 'Venafro', 'Cassino',
     'Salerno', 'Fisciano', 'Avellino', 'Roma Termini', 'Roma Tiburtina', 'Roma Fiumicino',
-    'Dragoni', 'Baia e Latina', 'Caianello', 'Raviscanina', 'Letino', 'Prata Sannita', 'Capriati a Volturno'
+    'Dragoni', 'Baia e Latina', 'Caianello', 'Raviscanina', 'Letino', 'Prata Sannita', 'Capriati a Volturno',
+    'Campobasso', 'Isernia', 'Bojano', 'Termoli', 'Trivento', 'Frosolone', 'Sepino', 'Pescara'
   ]
 };

@@ -1,4 +1,4 @@
-const CACHE = 'pendolapp-v2';
+const CACHE = 'pendolapp-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const ASSETS = [
   './data/operators/caputo.js',
   './data/operators/dimaio.js',
   './data/operators/busgo.js',
+  './data/operators/atm_molise.js',
   './data/operators/community.js'
 ];
 
